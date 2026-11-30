@@ -12,4 +12,7 @@ import org.springframework.stereotype.Repository;
  */
 @SuppressWarnings("unused")
 @Repository
-public interface FulfillmentRepository extends JpaRepository<Fulfillment, Long> {}
+public interface FulfillmentRepository extends JpaRepository<Fulfillment, Long> {
+
+    Optional<Fulfillment> findByOrderId(String orderId);
+}
