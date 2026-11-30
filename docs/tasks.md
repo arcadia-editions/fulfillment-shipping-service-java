@@ -24,7 +24,7 @@ Baseline failures (mvn verify, 2026-11-26, outbox on): FulfillmentRepositoryInte
 -->
 
 ## S0 Baseline
-review: [ ]
+review: [x] claude-opus PASS (.zenwave/handoff/place-order-flow/reports/review-S0.md)
 
 - [x] T-01 mechanical AFK Generated tests that should pass do: FulfillmentRepositoryIntegrationTest#updateTest without Instant.now() and without comparing embedded objects that have no equals
       done: grok grok-4.7
@@ -90,6 +90,11 @@ review: [ ]
       adr: docs/adr/0003-transactional-outbox-with-spring-modulith.md
       tests: TransactionalOutboxIntegrationTest
       blocked by: T-12
+
+- [ ] T-20 mechanical AFK Clock setup as orders-checkout (review S0 SHOULD FIX x3): ClockConfiguration with no profile; TestClockConfiguration (profile test) declares @Primary fixedClock() = TestClock.FIXED; remove the package-private clock() getter of FulfillmentShippingServiceImpl and the tests clockIsFixedAtTestNow / mainClockIsSystemUtc; add ClockConfigurationTest as orders-checkout (AnnotationConfigApplicationContext, profile test, getBean(Clock) is the fixed clock); FulfillmentRepositoryIntegrationTest uses TestClock.NOW
+      fixes: .zenwave/handoff/place-order-flow/reports/review-S0.md
+      tests: ClockConfigurationTest, FulfillmentShippingServiceTest, ArchitectureTest
+      blocked by: T-03
 
 ## S2 orderCancelled (capture failed)
 path: FulfillmentScheduled > capturePayment[PaymentCaptureFailed] > voidPayment[voided] > PaymentVoided > releaseStock
