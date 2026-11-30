@@ -32,6 +32,30 @@ class FulfillmentRepositoryIntegrationTest extends BaseRepositoryIntegrationTest
     }
 
     @Test
+    void findByOrderIdTest() {
+        // data.sql C-01: FUL-001, ORD-001, SCHEDULED, paymentCapturedAt set, id 1
+        var captured = fulfillmentRepository.findByOrderId("ORD-001").orElseThrow();
+        Assertions.assertEquals(1L, captured.getId());
+        Assertions.assertEquals("FUL-001", captured.getFulfillmentId());
+        Assertions.assertEquals("ORD-001", captured.getOrderId());
+        Assertions.assertEquals("CUST-001", captured.getCustomerId());
+        Assertions.assertEquals(FulfillmentStatus.SCHEDULED, captured.getStatus());
+        Assertions.assertEquals(Instant.parse("2026-09-26T13:05:40Z"), captured.getPaymentCapturedAt());
+
+        // data.sql C-20: FUL-020, ORD-020, SCHEDULED, capture pending, 2 items, id 1 + 4*50
+        var pending = fulfillmentRepository.findByOrderId("ORD-020").orElseThrow();
+        Assertions.assertEquals(201L, pending.getId());
+        Assertions.assertEquals("FUL-020", pending.getFulfillmentId());
+        Assertions.assertEquals("ORD-020", pending.getOrderId());
+        Assertions.assertEquals("CUST-020", pending.getCustomerId());
+        Assertions.assertEquals(FulfillmentStatus.SCHEDULED, pending.getStatus());
+        Assertions.assertNull(pending.getPaymentCapturedAt());
+        Assertions.assertEquals(2, pending.getItems().size());
+
+        Assertions.assertTrue(fulfillmentRepository.findByOrderId("ORD-UNKNOWN").isEmpty());
+    }
+
+    @Test
     void saveTest() {
         Fulfillment fulfillment = new Fulfillment();
         fulfillment.setFulfillmentId("");
