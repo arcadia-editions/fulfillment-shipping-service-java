@@ -7,12 +7,14 @@ import org.springframework.stereotype.Component;
 
 /**
  * Inbound adapter: payment-captured-event-v1 -> FulfillmentShippingService.recordPaymentCaptured.
- * Stub so the Spring context boots; the generator does not emit adapters for AsyncAPIGenerator interfaces.
+ * The generator does not emit adapters for AsyncAPIGenerator interfaces.
  */
 @Component
 public class PaymentCapturedConsumerService implements IPaymentCapturedEventV1ConsumerService {
 
     private final FulfillmentShippingService fulfillmentShippingService;
+
+    private final PaymentCapturedConsumerMapper mapper = PaymentCapturedConsumerMapper.INSTANCE;
 
     public PaymentCapturedConsumerService(FulfillmentShippingService fulfillmentShippingService) {
         this.fulfillmentShippingService = fulfillmentShippingService;
@@ -20,8 +22,6 @@ public class PaymentCapturedConsumerService implements IPaymentCapturedEventV1Co
 
     @Override
     public void onPaymentCapturedEventV1(PaymentCaptured payload, PaymentCapturedHeaders headers) {
-        // TODO CUSTOM_REQUIRED: map payload to RecordPaymentCapturedInput and call
-        // fulfillmentShippingService.recordPaymentCaptured
-        throw new UnsupportedOperationException("Not implemented");
+        fulfillmentShippingService.recordPaymentCaptured(mapper.asRecordPaymentCapturedInput(payload));
     }
 }
