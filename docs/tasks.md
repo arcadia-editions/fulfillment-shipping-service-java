@@ -53,7 +53,8 @@ review: [x] claude-opus PASS (.zenwave/handoff/place-order-flow/reports/review-S
       test data: data.sql (C-02 for a consumed OrderConfirmed, C-21 for a produced FulfillmentCancelled)
       blocked by: T-01
 
-- [/] T-21 mechanical AFK Docker host ports offset by the service HTTP port digit (8104 -> +4, the person 2026-11-30): PostgreSQL 5436, Kafka 9096, ZooKeeper 2185, Schema Registry 8284 (base 828X, the person) in docker-compose.yml (Kafka EXTERNAL listener and advertised listener on 9096), application-default.yml / application-test.yml URLs, DockerComposeInitializer (local-stack detection and exposed services), overlay Commands; so this repo's tests no longer collide with sibling services' stacks
+- [/] T-21 mechanical AFK Test Docker host ports per ADR 0004 (default + 100 x 4): docker-compose.yml publishes ${POSTGRES_PORT:-5432}, ${KAFKA_PORT:-9092} (also the advertised external listener), ${KAFKA_PORT_2:-19092}, ${SCHEMA_REGISTRY_PORT:-8081}, ${ZOOKEEPER_PORT:-2181}; DockerComposeInitializer sets 5832/9492/19492/8481/2581 with withEnv, probes them, exports DATASOURCE_URL, KAFKA_BOOTSTRAP_SERVERS, SCHEMA_REGISTRY_URL; application-test.yml and test fallbacks use the test ports; application-default.yml and local dev stay on the defaults; overlay Commands updated
+      adr: docs/adr/0004-docker-host-ports-offset-by-http-port.md
       tests: FulfillmentRepositoryIntegrationTest, StreamBindingsIntegrationTest, PlaceOrderFlowCompletedIntegrationTest
 
 ## S1 completed (tracer bullet)
