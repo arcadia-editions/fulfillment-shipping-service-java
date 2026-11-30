@@ -70,7 +70,7 @@ review: [ ]
       test data: data.sql (C-02)
       tests: OrderConfirmedConsumerServiceTest
       blocked by: T-07, T-08
-- [ ] T-10 bounded AFK recordPaymentCaptured: load by orderId; no Fulfillment, not SCHEDULED, or paymentCapturedAt already set: no-op; else paymentCapturedAt = input.capturedAt, persist; no state change, no event
+- [/] T-10 bounded AFK recordPaymentCaptured: load by orderId; no Fulfillment, not SCHEDULED, or paymentCapturedAt already set: no-op; else paymentCapturedAt = input.capturedAt, persist; no state change, no event
       model: ../arcadia-editions-architecture/business-flows/place-order-flow.zfl:215-221, ../fulfillment-shipping-api/domain-model.zdl:135-140, ../fulfillment-shipping-api/domain-model.zdl:80-81
       test data: data.sql (C-20 sets, C-07 none, C-04 / C-09 / C-22 not SCHEDULED, C-01 already set)
       tests: FulfillmentShippingServiceTest#recordPaymentCapturedTest
@@ -92,7 +92,8 @@ review: [ ]
       tests: TransactionalOutboxIntegrationTest
       blocked by: T-12
 
-- [/] T-20 mechanical AFK Clock setup as orders-checkout (review S0 SHOULD FIX x3): ClockConfiguration with no profile; TestClockConfiguration (profile test) declares @Primary fixedClock() = TestClock.FIXED; remove the package-private clock() getter of FulfillmentShippingServiceImpl and the tests clockIsFixedAtTestNow / mainClockIsSystemUtc; add ClockConfigurationTest as orders-checkout (AnnotationConfigApplicationContext, profile test, getBean(Clock) is the fixed clock); FulfillmentRepositoryIntegrationTest uses TestClock.NOW
+- [x] T-20 mechanical AFK Clock setup as orders-checkout (review S0 SHOULD FIX x3): ClockConfiguration with no profile; TestClockConfiguration (profile test) declares @Primary fixedClock() = TestClock.FIXED; remove the package-private clock() getter of FulfillmentShippingServiceImpl and the tests clockIsFixedAtTestNow / mainClockIsSystemUtc; add ClockConfigurationTest as orders-checkout (AnnotationConfigApplicationContext, profile test, getBean(Clock) is the fixed clock); FulfillmentRepositoryIntegrationTest uses TestClock.NOW
+      done: grok grok-4.7
       fixes: .zenwave/handoff/place-order-flow/reports/review-S0.md
       tests: ClockConfigurationTest, FulfillmentShippingServiceTest, ArchitectureTest
       blocked by: T-03
