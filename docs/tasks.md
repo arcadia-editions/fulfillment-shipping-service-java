@@ -32,11 +32,12 @@ review: [ ]
       tests: FulfillmentRepositoryIntegrationTest#updateTest
 - [x] T-02 bounded HITL ArchitectureTest fails: core.application (FulfillmentShippingServiceImpl.eventsProducer) uses the generated producer in asyncapi.provider (outside the hexagon, as zenwave-scripts.zw sets it). Decide: allow the dependency in the rule, or put an outbound port in core.outbound; record it as an ADR (same decision as orders and catalog). Decided 2026-11-25 by the person: allow it in the rule (EventProducerSDK layer), docs/adr/0001-core-application-uses-generated-event-producers.md
       tests: ArchitectureTest
-- [ ] T-03 mechanical AFK Inject a java.time.Clock (system clock in main, fixed 2026-10-14T10:00:00Z in tests) for scheduledAt, failedAt, readyAt and cancelledAt
+- [/] T-03 mechanical AFK Inject a java.time.Clock (system clock in main, fixed 2026-10-14T10:00:00Z in tests) for scheduledAt, failedAt, readyAt and cancelledAt
       test data: data.sql header (fixed test "now" 2026-10-14T10:00:00Z)
       tests: FulfillmentShippingServiceTest
       blocked by: T-01
-- [/] T-04 mechanical AFK FulfillmentRepository.findByOrderId (JPA and in-memory twin): every listener command correlates by orderId (unique)
+- [x] T-04 mechanical AFK FulfillmentRepository.findByOrderId (JPA and in-memory twin): every listener command correlates by orderId (unique)
+      done: grok grok-4.7
       model: ../fulfillment-shipping-api/domain-model.zdl:58, ../fulfillment-shipping-api/domain-model.zdl:130-149
       test data: data.sql (C-01, C-20)
       tests: FulfillmentRepositoryIntegrationTest
