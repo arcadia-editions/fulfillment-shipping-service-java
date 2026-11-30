@@ -9,3 +9,9 @@ DATASOURCE_URL: jdbc:postgresql://localhost:5432/app
 DATASOURCE_USERNAME: postgres
 DATASOURCE_PASSWORD: admin123
 KAFKA_BOOTSTRAP_SERVERS: localhost:9092
+SCHEMA_REGISTRY_URL: http://localhost:8081
+
+# Bound but not started: a cached test context would join fulfillment_shipping and block on topic provisioning.
+spring.cloud.stream.bindings.order-confirmed-event-v1-in-0.consumer.auto-startup: false
+spring.cloud.stream.bindings.order-cancelled-event-v1-in-0.consumer.auto-startup: false
+spring.cloud.stream.bindings.payment-captured-event-v1-in-0.consumer.auto-startup: false
