@@ -226,7 +226,64 @@ class FulfillmentShippingServiceTest {
     }
 
     @Test
-    void markReadyToShipTest() { // TODO: implement this test
+    void markReadyToShipTest() {
+        // C-01: SCHEDULED, captured
+        var result = fulfillmentShippingService.markReadyToShip(1L);
+
+        assertEquals(FulfillmentStatus.READY_TO_SHIP, result.getStatus());
+        assertEquals(TestClock.NOW, result.getReadyAt());
+        assertEquals("STAND-IN", result.getCarrierCode());
+        assertEquals("TRK-FUL-001", result.getTrackingNumber());
+        var stored = fulfillmentRepository.findById(1L).orElseThrow();
+        assertEquals(FulfillmentStatus.READY_TO_SHIP, stored.getStatus());
+        assertEquals(TestClock.NOW, stored.getReadyAt());
+        assertEquals("STAND-IN", stored.getCarrierCode());
+        assertEquals("TRK-FUL-001", stored.getTrackingNumber());
+        var events = context.getEventsProducerInMemoryContext().fulfillmentShippingEventsProducer();
+        assertEquals(1, events.getOnFulfillmentReadyToShipCapturedMessages().size());
+        assertTrue(events.getOnFulfillmentScheduledCapturedMessages().isEmpty());
+        assertTrue(events.getOnFulfillmentFailedCapturedMessages().isEmpty());
+        assertTrue(events.getOnFulfillmentCancelledCapturedMessages().isEmpty());
+        var ready = (com.arcadiaeditions.fulfillment.shipping.events.avro.FulfillmentReadyToShip)
+                events.getOnFulfillmentReadyToShipCapturedMessages().get(0).getPayload();
+        assertEquals("FUL-001", ready.getFulfillmentId().toString());
+        assertEquals("ORD-001", ready.getOrderId().toString());
+        assertEquals("CUST-001", ready.getCustomerId().toString());
+        assertEquals("STAND-IN", ready.getCarrierCode().toString());
+        assertEquals("TRK-FUL-001", ready.getTrackingNumber().toString());
+        assertEquals(TestClock.NOW, Instant.parse(ready.getReadyAt()));
+    }
+
+    @Test
+    void markReadyToShipWithoutCaptureIsRefusedTest() {
+        // C-20: SCHEDULED, capture pending
+        var ex = assertThrows(RuntimeException.class, () -> fulfillmentShippingService.markReadyToShip(201L));
+
+        assertTrue(ex.getMessage().contains("FUL-020"));
+        assertTrue(ex.getMessage().contains("payment not captured"));
+        var stored = fulfillmentRepository.findById(201L).orElseThrow();
+        assertEquals(FulfillmentStatus.SCHEDULED, stored.getStatus());
+        assertNull(stored.getReadyAt());
+        assertNull(stored.getCarrierCode());
+        assertNull(stored.getTrackingNumber());
+        assertNoEvents();
+    }
+
+    @Test
+    void markReadyToShipNotScheduledIsRefusedTest() {
+        // C-22: already READY_TO_SHIP
+        var before = fulfillmentRepository.findById(301L).orElseThrow();
+        var beforeReadyAt = before.getReadyAt();
+
+        assertThrows(
+                FulfillmentTransitions.InvalidStateTransitionException.class,
+                () -> fulfillmentShippingService.markReadyToShip(301L));
+
+        var after = fulfillmentRepository.findById(301L).orElseThrow();
+        assertEquals(FulfillmentStatus.READY_TO_SHIP, after.getStatus());
+        assertEquals(beforeReadyAt, after.getReadyAt());
+        assertEquals("TRK-FUL-022", after.getTrackingNumber());
+        assertNoEvents();
     }
 
     private void assertCancelled(String orderId, String fulfillmentId, String customerId) {
