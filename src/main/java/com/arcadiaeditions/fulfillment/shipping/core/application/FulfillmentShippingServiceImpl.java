@@ -66,7 +66,9 @@ public class FulfillmentShippingServiceImpl implements FulfillmentShippingServic
         fulfillment = fulfillmentRepository.save(fulfillment);
         // emit events
         var fulfillmentScheduled = eventsMapper.asFulfillmentScheduled(fulfillment);
-        eventsProducer.onFulfillmentScheduled(fulfillmentScheduled);
+        // the generated default producer (outbox, ADR 0003) puts the binding into the headers: they must not be null
+        eventsProducer.onFulfillmentScheduled(
+                fulfillmentScheduled, new FulfillmentShippingEventsProducer.FulfillmentScheduledHeaders());
         return fulfillment;
     }
 
