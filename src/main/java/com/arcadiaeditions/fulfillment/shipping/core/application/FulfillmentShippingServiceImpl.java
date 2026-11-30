@@ -110,20 +110,24 @@ public class FulfillmentShippingServiceImpl implements FulfillmentShippingServic
 
         log.debug("Request cancelFulfillment: {}", input);
 
-        // TODO CUSTOM_REQUIRED: load the Fulfillment this transition applies to, e.g. by a correlation key in the input
-        Optional<Fulfillment> foundFulfillment = Optional.empty();
-        var fulfillment = foundFulfillment
-                .map(existingFulfillment -> {
-                    FulfillmentTransitions.ensureCanCancelFulfillment(existingFulfillment);
-                    fulfillmentShippingServiceMapper.update(existingFulfillment, input);
-                    existingFulfillment.setStatus(FulfillmentStatus.CANCELLED);
-                    return existingFulfillment;
-                })
-                .map(fulfillmentRepository::save);
+        // no Fulfillment, FAILED or CANCELLED: no-op, no event
+        var fulfillment = fulfillmentRepository
+                .findByOrderId(input.getOrderId())
+                .filter(existing -> existing.getStatus() == FulfillmentStatus.SCHEDULED
+                        || existing.getStatus() == FulfillmentStatus.READY_TO_SHIP)
+                .map(existing -> {
+                    FulfillmentTransitions.ensureCanCancelFulfillment(existing);
+                    existing.setStatus(FulfillmentStatus.CANCELLED);
+                    existing.setCancelledAt(clock.instant());
+                    existing.setCancellationReason(input.getReason());
+                    return fulfillmentRepository.save(existing);
+                });
         if (fulfillment.isPresent()) {
             // emit events
             var fulfillmentCancelled = eventsMapper.asFulfillmentCancelled(fulfillment.get());
-            eventsProducer.onFulfillmentCancelled(fulfillmentCancelled);
+            // the generated default producer (outbox, ADR 0003) puts the binding into the headers: not null
+            eventsProducer.onFulfillmentCancelled(
+                    fulfillmentCancelled, new FulfillmentShippingEventsProducer.FulfillmentCancelledHeaders());
         }
         return fulfillment;
     }

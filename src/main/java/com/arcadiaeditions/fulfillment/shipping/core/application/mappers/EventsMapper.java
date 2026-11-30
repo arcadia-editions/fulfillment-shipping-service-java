@@ -3,6 +3,7 @@ package com.arcadiaeditions.fulfillment.shipping.core.application.mappers;
 import com.arcadiaeditions.fulfillment.shipping.core.domain.*;
 import com.arcadiaeditions.fulfillment.shipping.core.inbound.dtos.*;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
 
 @Mapper(uses = {BaseMapper.class})
@@ -15,6 +16,7 @@ public interface EventsMapper {
 
     com.arcadiaeditions.fulfillment.shipping.events.avro.FulfillmentFailed asFulfillmentFailed(Fulfillment fulfillment);
 
+    @Mapping(target = "reason", source = "cancellationReason")
     com.arcadiaeditions.fulfillment.shipping.events.avro.FulfillmentCancelled asFulfillmentCancelled(
             Fulfillment fulfillment);
 
