@@ -7,12 +7,14 @@ import org.springframework.stereotype.Component;
 
 /**
  * Inbound adapter: order-confirmed-event-v1 -> FulfillmentShippingService.scheduleFulfillment.
- * Stub so the Spring context boots; the generator does not emit adapters for AsyncAPIGenerator interfaces.
+ * The generator does not emit adapters for AsyncAPIGenerator interfaces.
  */
 @Component
 public class OrderConfirmedConsumerService implements IOrderConfirmedEventV1ConsumerService {
 
     private final FulfillmentShippingService fulfillmentShippingService;
+
+    private final OrderConfirmedConsumerMapper mapper = OrderConfirmedConsumerMapper.INSTANCE;
 
     public OrderConfirmedConsumerService(FulfillmentShippingService fulfillmentShippingService) {
         this.fulfillmentShippingService = fulfillmentShippingService;
@@ -20,8 +22,6 @@ public class OrderConfirmedConsumerService implements IOrderConfirmedEventV1Cons
 
     @Override
     public void onOrderConfirmedEventV1(OrderConfirmed payload, OrderConfirmedHeaders headers) {
-        // TODO CUSTOM_REQUIRED: map payload to ScheduleFulfillmentInput and call
-        // fulfillmentShippingService.scheduleFulfillment
-        throw new UnsupportedOperationException("Not implemented");
+        fulfillmentShippingService.scheduleFulfillment(mapper.asScheduleFulfillmentInput(payload));
     }
 }
