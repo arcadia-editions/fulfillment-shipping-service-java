@@ -120,7 +120,7 @@ review: [ ]
       test data: data.sql (C-21)
       tests: OrderCancelledConsumerServiceTest
       blocked by: T-07, T-13
-- [ ] T-15 bounded AFK Flow test orderCancelled after capture failure (fulfillment side): an OrderCancelled PAYMENT_VOIDED message for C-21 makes it CANCELLED and publishes FulfillmentCancelled on fulfillment-shipping.fulfillment-cancelled.event.avro.v1; redelivered, nothing; for C-07 (no Fulfillment), nothing
+- [/] T-15 bounded AFK Flow test orderCancelled after capture failure (fulfillment side): an OrderCancelled PAYMENT_VOIDED message for C-21 makes it CANCELLED and publishes FulfillmentCancelled on fulfillment-shipping.fulfillment-cancelled.event.avro.v1; redelivered, nothing; for C-07 (no Fulfillment), nothing
       model: ../arcadia-editions-architecture/business-flows/place-order-flow.zfl:190-200, ../arcadia-editions-architecture/business-flows/place-order-flow.zfl:311-320, ../arcadia-editions-architecture/business-flows/place-order-flow.zfl:340-344
       test data: data.sql (C-07, C-09, C-21)
       tests: PlaceOrderFlowCancelledIntegrationTest#captureFailed
@@ -131,7 +131,8 @@ path: OrderConfirmed > scheduleFulfillment[FulfillmentFailed] > FulfillmentFaile
       > releaseStock > StockReleased > cancelOrder > OrderCancelled > cancelFulfillment (no-op) > end orderCancelled
 review: [ ]
 
-- [/] T-16 bounded AFK scheduleFulfillment failed: when the T-06 rule says so, create the Fulfillment FAILED with fulfillmentId a UUIDv7 (T-05), failedAt from the Clock and failureReason per T-06, persist, emit FulfillmentFailed only; redelivery stays a no-op
+- [x] T-16 bounded AFK scheduleFulfillment failed: when the T-06 rule says so, create the Fulfillment FAILED with fulfillmentId a UUIDv7 (T-05), failedAt from the Clock and failureReason per T-06, persist, emit FulfillmentFailed only; redelivery stays a no-op
+      done: claude-sonnet sonnet
       model: ../arcadia-editions-architecture/business-flows/place-order-flow.zfl:178-188, ../fulfillment-shipping-api/domain-model.zdl:130-133, ../fulfillment-shipping-api/domain-model.zdl:160-167
       test data: data.sql (C-23 input, postalCode 00000; C-04, C-10 result shape)
       tests: FulfillmentShippingServiceTest#scheduleFulfillmentFailedTest
