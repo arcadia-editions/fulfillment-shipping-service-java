@@ -76,12 +76,13 @@ review: [ ]
       test data: data.sql (C-20 sets, C-07 none, C-04 / C-09 / C-22 not SCHEDULED, C-01 already set)
       tests: FulfillmentShippingServiceTest#recordPaymentCapturedTest
       blocked by: T-01, T-04
-- [/] T-11 mechanical AFK PaymentCapturedConsumerService: map PaymentCaptured (orderId, capturedAt ISO string to Instant) to RecordPaymentCapturedInput and call recordPaymentCaptured (replace the stub)
+- [x] T-11 mechanical AFK PaymentCapturedConsumerService: map PaymentCaptured (orderId, capturedAt ISO string to Instant) to RecordPaymentCapturedInput and call recordPaymentCaptured (replace the stub)
+      done: grok grok-4.7
       model: ../fulfillment-shipping-api/domain-model.zdl:139, ../fulfillment-shipping-api/domain-model.zdl:100-104
       test data: data.sql (C-20)
       tests: PaymentCapturedConsumerServiceTest
       blocked by: T-07, T-10
-- [ ] T-12 bounded AFK Flow test completed (fulfillment side): an OrderConfirmed message (ORD-002 shape) creates a SCHEDULED Fulfillment and publishes FulfillmentScheduled on fulfillment-shipping.fulfillment-scheduled.event.avro.v1; redelivered, it publishes nothing; a PaymentCaptured message sets paymentCapturedAt
+- [/] T-12 bounded AFK Flow test completed (fulfillment side): an OrderConfirmed message (ORD-002 shape) creates a SCHEDULED Fulfillment and publishes FulfillmentScheduled on fulfillment-shipping.fulfillment-scheduled.event.avro.v1; redelivered, it publishes nothing; a PaymentCaptured message sets paymentCapturedAt
       model: ../arcadia-editions-architecture/business-flows/place-order-flow.zfl:178-221, ../arcadia-editions-architecture/business-flows/place-order-flow.zfl:340-342
       test data: data.sql (C-01, C-02, C-20)
       tests: PlaceOrderFlowCompletedTest
