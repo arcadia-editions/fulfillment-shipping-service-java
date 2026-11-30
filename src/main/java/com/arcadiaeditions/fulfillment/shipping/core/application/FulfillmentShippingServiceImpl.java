@@ -5,6 +5,7 @@ import com.arcadiaeditions.fulfillment.shipping.core.application.mappers.*;
 import com.arcadiaeditions.fulfillment.shipping.core.domain.*;
 import com.arcadiaeditions.fulfillment.shipping.core.inbound.*;
 import com.arcadiaeditions.fulfillment.shipping.core.inbound.dtos.*;
+import com.arcadiaeditions.fulfillment.shipping.core.outbound.FulfillmentDecision;
 import com.arcadiaeditions.fulfillment.shipping.core.outbound.jpa.*;
 // import com.arcadiaeditions.fulfillment.shipping.events.avro.*;
 import java.math.*;
@@ -36,16 +37,21 @@ public class FulfillmentShippingServiceImpl implements FulfillmentShippingServic
     /** scheduledAt, failedAt, readyAt, cancelledAt. */
     private final Clock clock;
 
+    /** SCHEDULED or FAILED (ADR 0002). */
+    private final FulfillmentDecision fulfillmentDecision;
+
     /**
      * Constructor.
      */
     public FulfillmentShippingServiceImpl(
             FulfillmentRepository fulfillmentRepository,
             FulfillmentShippingEventsProducer eventsProducer,
-            Clock clock) {
+            Clock clock,
+            FulfillmentDecision fulfillmentDecision) {
         this.fulfillmentRepository = fulfillmentRepository;
         this.eventsProducer = eventsProducer;
         this.clock = clock;
+        this.fulfillmentDecision = fulfillmentDecision;
     }
 
     public Fulfillment scheduleFulfillment(ScheduleFulfillmentInput input) {
@@ -57,10 +63,22 @@ public class FulfillmentShippingServiceImpl implements FulfillmentShippingServic
         if (existing.isPresent()) {
             return existing.get();
         }
-        // seam for T-16 (ADR 0002): a FulfillmentDecision stand-in decides FAILED here; only SCHEDULED for now
         var now = clock.instant();
+        var decision = fulfillmentDecision.decide(input.getShippingAddress().getPostalCode());
         var fulfillment = fulfillmentShippingServiceMapper.asFulfillment(input);
         fulfillment.setFulfillmentId(UuidV7.generate(now).toString());
+        if (!decision.scheduled()) {
+            fulfillment.setStatus(FulfillmentStatus.FAILED);
+            fulfillment.setFailedAt(now);
+            fulfillment.setFailureReason(decision.failureReason());
+            fulfillment = fulfillmentRepository.save(fulfillment);
+            // emit events
+            var fulfillmentFailed = eventsMapper.asFulfillmentFailed(fulfillment);
+            // the generated default producer (outbox, ADR 0003) puts the binding into the headers: not null
+            eventsProducer.onFulfillmentFailed(
+                    fulfillmentFailed, new FulfillmentShippingEventsProducer.FulfillmentFailedHeaders());
+            return fulfillment;
+        }
         fulfillment.setStatus(FulfillmentStatus.SCHEDULED);
         fulfillment.setScheduledAt(now);
         fulfillment = fulfillmentRepository.save(fulfillment);

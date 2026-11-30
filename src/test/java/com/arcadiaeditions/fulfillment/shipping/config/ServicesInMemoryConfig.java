@@ -21,7 +21,8 @@ public class ServicesInMemoryConfig extends RepositoriesInMemoryConfig {
     protected final FulfillmentShippingServiceImpl fulfillmentShippingService = new FulfillmentShippingServiceImpl(
             fulfillmentRepository(),
             eventsProducerInMemoryContext.fulfillmentShippingEventsProducer(),
-            TestClock.FIXED);
+            TestClock.FIXED,
+            new com.arcadiaeditions.fulfillment.shipping.infrastructure.decision.StandInFulfillmentDecision());
 
     @Bean
     public <T extends FulfillmentShippingService> T fulfillmentShippingService() {

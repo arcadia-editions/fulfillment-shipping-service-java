@@ -14,6 +14,7 @@ public interface EventsMapper {
     com.arcadiaeditions.fulfillment.shipping.events.avro.FulfillmentScheduled asFulfillmentScheduled(
             Fulfillment fulfillment);
 
+    @Mapping(target = "reason", source = "failureReason")
     com.arcadiaeditions.fulfillment.shipping.events.avro.FulfillmentFailed asFulfillmentFailed(Fulfillment fulfillment);
 
     @Mapping(target = "reason", source = "cancellationReason")

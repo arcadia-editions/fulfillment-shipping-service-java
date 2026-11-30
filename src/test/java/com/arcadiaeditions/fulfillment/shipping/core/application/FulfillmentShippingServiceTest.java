@@ -80,6 +80,54 @@ class FulfillmentShippingServiceTest {
     }
 
     @Test
+    void scheduleFulfillmentFailedTest() {
+        // C-23: input only, postalCode 00000 -> the stand-in rule (ADR 0002) fails it
+        var input = new ScheduleFulfillmentInput()
+                .setOrderId("ORD-023")
+                .setCustomerId("CUST-023")
+                .setShippingAddress(new ShippingAddressInput()
+                        .setName("Arcadia Customer 23")
+                        .setLine1("23 Book Lane")
+                        .setCity("Madrid")
+                        .setPostalCode("00000")
+                        .setCountry("ES"))
+                .addItems(new FulfillmentItemInput().setSku("SKU-002").setQuantity(1));
+
+        var fulfillment = fulfillmentShippingService.scheduleFulfillment(input);
+
+        assertNotNull(fulfillment.getId());
+        assertEquals(FulfillmentStatus.FAILED, fulfillment.getStatus());
+        assertEquals("ORD-023", fulfillment.getOrderId());
+        assertEquals(TestClock.NOW, fulfillment.getFailedAt());
+        assertEquals("CARRIER_UNAVAILABLE", fulfillment.getFailureReason());
+        assertNull(fulfillment.getScheduledAt());
+        var uuid = java.util.UUID.fromString(fulfillment.getFulfillmentId());
+        assertEquals(7, uuid.version());
+        assertEquals(TestClock.NOW.toEpochMilli(), uuid.getMostSignificantBits() >>> 16);
+        assertEquals(
+                FulfillmentStatus.FAILED,
+                fulfillmentRepository.findByOrderId("ORD-023").orElseThrow().getStatus());
+
+        var events = context.getEventsProducerInMemoryContext().fulfillmentShippingEventsProducer();
+        assertTrue(events.getOnFulfillmentScheduledCapturedMessages().isEmpty());
+        assertEquals(1, events.getOnFulfillmentFailedCapturedMessages().size());
+        var failed = (com.arcadiaeditions.fulfillment.shipping.events.avro.FulfillmentFailed)
+                events.getOnFulfillmentFailedCapturedMessages().get(0).getPayload();
+        assertEquals(fulfillment.getFulfillmentId(), failed.getFulfillmentId().toString());
+        assertEquals("ORD-023", failed.getOrderId().toString());
+        assertEquals("CARRIER_UNAVAILABLE", failed.getReason().toString());
+        assertEquals(TestClock.NOW, Instant.parse(failed.getFailedAt()));
+
+        // redelivery: unchanged, no new event
+        var again = fulfillmentShippingService.scheduleFulfillment(input);
+        assertEquals(fulfillment.getId(), again.getId());
+        assertEquals(fulfillment.getFulfillmentId(), again.getFulfillmentId());
+        assertEquals(FulfillmentStatus.FAILED, again.getStatus());
+        assertEquals(1, events.getOnFulfillmentFailedCapturedMessages().size());
+        assertTrue(events.getOnFulfillmentScheduledCapturedMessages().isEmpty());
+    }
+
+    @Test
     void scheduleFulfillmentRedeliveryIsNoOpTest() {
         // C-01: Fulfillment FUL-001 already exists for ORD-001
         var before = fulfillmentRepository.findByOrderId("ORD-001").orElseThrow();
