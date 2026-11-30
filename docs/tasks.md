@@ -82,7 +82,8 @@ review: [ ]
       test data: data.sql (C-20)
       tests: PaymentCapturedConsumerServiceTest
       blocked by: T-07, T-10
-- [/] T-12 bounded AFK Flow test completed (fulfillment side): an OrderConfirmed message (ORD-002 shape) creates a SCHEDULED Fulfillment and publishes FulfillmentScheduled on fulfillment-shipping.fulfillment-scheduled.event.avro.v1; redelivered, it publishes nothing; a PaymentCaptured message sets paymentCapturedAt
+- [x] T-12 bounded AFK Flow test completed (fulfillment side): an OrderConfirmed message (ORD-002 shape) creates a SCHEDULED Fulfillment and publishes FulfillmentScheduled on fulfillment-shipping.fulfillment-scheduled.event.avro.v1; redelivered, it publishes nothing; a PaymentCaptured message sets paymentCapturedAt
+      done: claude-sonnet sonnet (test is PlaceOrderFlowCompletedIntegrationTest)
       model: ../arcadia-editions-architecture/business-flows/place-order-flow.zfl:178-221, ../arcadia-editions-architecture/business-flows/place-order-flow.zfl:340-342
       test data: data.sql (C-01, C-02, C-20)
       tests: PlaceOrderFlowCompletedTest
