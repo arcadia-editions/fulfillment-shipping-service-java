@@ -63,38 +63,63 @@ class FulfillmentRepositoryIntegrationTest extends BaseRepositoryIntegrationTest
     @Test
     void updateTest() {
         var id = 1L;
+        // Fixed test now from data.sql. A whole second survives PostgreSQL timestamp(6) truncation.
+        var at = Instant.parse("2026-10-14T10:00:00Z");
+        var address = new ShippingAddress()
+                .setName("n")
+                .setLine1("l1")
+                .setLine2("l2")
+                .setCity("c")
+                .setRegion("r")
+                .setPostalCode("28001")
+                .setCountry("ES");
+        var item = new FulfillmentItem().setSku("SKU-001").setQuantity(1);
         var fulfillment = fulfillmentRepository.findById(id).orElseThrow();
         fulfillment.setFulfillmentId("");
         fulfillment.setOrderId("");
         fulfillment.setCustomerId("");
         fulfillment.setStatus(FulfillmentStatus.values()[0]);
-        fulfillment.setShippingAddress(new ShippingAddress());
-        fulfillment.setItems(List.of(new FulfillmentItem()));
+        fulfillment.setShippingAddress(address);
+        fulfillment.setItems(List.of(item));
         fulfillment.setCarrierCode("");
         fulfillment.setTrackingNumber("");
-        fulfillment.setScheduledAt(Instant.now());
-        fulfillment.setReadyAt(Instant.now());
-        fulfillment.setFailedAt(Instant.now());
+        fulfillment.setScheduledAt(at);
+        fulfillment.setReadyAt(at);
+        fulfillment.setFailedAt(at);
         fulfillment.setFailureReason("");
-        fulfillment.setPaymentCapturedAt(Instant.now());
-        fulfillment.setCancelledAt(Instant.now());
+        fulfillment.setPaymentCapturedAt(at);
+        fulfillment.setCancelledAt(at);
         fulfillment.setCancellationReason("");
 
-        fulfillment = fulfillmentRepository.save(fulfillment);
+        fulfillmentRepository.save(fulfillment);
+        // JSON columns come back as new instances. ShippingAddress and FulfillmentItem have no equals.
+        entityManager.flush();
+        entityManager.clear();
+        fulfillment = fulfillmentRepository.findById(id).orElseThrow();
         Assertions.assertEquals("", fulfillment.getFulfillmentId());
         Assertions.assertEquals("", fulfillment.getOrderId());
         Assertions.assertEquals("", fulfillment.getCustomerId());
         Assertions.assertEquals(FulfillmentStatus.values()[0], fulfillment.getStatus());
-        Assertions.assertEquals(new ShippingAddress(), fulfillment.getShippingAddress());
-        Assertions.assertEquals(List.of(new FulfillmentItem()), fulfillment.getItems());
+        var savedAddress = fulfillment.getShippingAddress();
+        Assertions.assertEquals("n", savedAddress.getName());
+        Assertions.assertEquals("l1", savedAddress.getLine1());
+        Assertions.assertEquals("l2", savedAddress.getLine2());
+        Assertions.assertEquals("c", savedAddress.getCity());
+        Assertions.assertEquals("r", savedAddress.getRegion());
+        Assertions.assertEquals("28001", savedAddress.getPostalCode());
+        Assertions.assertEquals("ES", savedAddress.getCountry());
+        Assertions.assertEquals(1, fulfillment.getItems().size());
+        var savedItem = fulfillment.getItems().get(0);
+        Assertions.assertEquals("SKU-001", savedItem.getSku());
+        Assertions.assertEquals(1, savedItem.getQuantity());
         Assertions.assertEquals("", fulfillment.getCarrierCode());
         Assertions.assertEquals("", fulfillment.getTrackingNumber());
-        Assertions.assertEquals(Instant.now(), fulfillment.getScheduledAt());
-        Assertions.assertEquals(Instant.now(), fulfillment.getReadyAt());
-        Assertions.assertEquals(Instant.now(), fulfillment.getFailedAt());
+        Assertions.assertEquals(at, fulfillment.getScheduledAt());
+        Assertions.assertEquals(at, fulfillment.getReadyAt());
+        Assertions.assertEquals(at, fulfillment.getFailedAt());
         Assertions.assertEquals("", fulfillment.getFailureReason());
-        Assertions.assertEquals(Instant.now(), fulfillment.getPaymentCapturedAt());
-        Assertions.assertEquals(Instant.now(), fulfillment.getCancelledAt());
+        Assertions.assertEquals(at, fulfillment.getPaymentCapturedAt());
+        Assertions.assertEquals(at, fulfillment.getCancelledAt());
         Assertions.assertEquals("", fulfillment.getCancellationReason());
     }
 
