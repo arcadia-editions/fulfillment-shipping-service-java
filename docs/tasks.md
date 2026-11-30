@@ -114,7 +114,8 @@ review: [ ]
       test data: data.sql (C-21 from SCHEDULED, C-22 from READY_TO_SHIP, C-07 none, C-04 / C-10 FAILED, C-09 CANCELLED)
       tests: FulfillmentShippingServiceTest#cancelFulfillmentTest
       blocked by: T-03, T-04
-- [/] T-14 mechanical AFK OrderCancelledConsumerService: map OrderCancelled (orderId, reason) to CancelFulfillmentInput and call cancelFulfillment (replace the stub)
+- [x] T-14 mechanical AFK OrderCancelledConsumerService: map OrderCancelled (orderId, reason) to CancelFulfillmentInput and call cancelFulfillment (replace the stub)
+      done: grok grok-4.7
       model: ../fulfillment-shipping-api/domain-model.zdl:147, ../fulfillment-shipping-api/domain-model.zdl:106-110
       test data: data.sql (C-21)
       tests: OrderCancelledConsumerServiceTest
@@ -130,7 +131,7 @@ path: OrderConfirmed > scheduleFulfillment[FulfillmentFailed] > FulfillmentFaile
       > releaseStock > StockReleased > cancelOrder > OrderCancelled > cancelFulfillment (no-op) > end orderCancelled
 review: [ ]
 
-- [ ] T-16 bounded AFK scheduleFulfillment failed: when the T-06 rule says so, create the Fulfillment FAILED with fulfillmentId a UUIDv7 (T-05), failedAt from the Clock and failureReason per T-06, persist, emit FulfillmentFailed only; redelivery stays a no-op
+- [/] T-16 bounded AFK scheduleFulfillment failed: when the T-06 rule says so, create the Fulfillment FAILED with fulfillmentId a UUIDv7 (T-05), failedAt from the Clock and failureReason per T-06, persist, emit FulfillmentFailed only; redelivery stays a no-op
       model: ../arcadia-editions-architecture/business-flows/place-order-flow.zfl:178-188, ../fulfillment-shipping-api/domain-model.zdl:130-133, ../fulfillment-shipping-api/domain-model.zdl:160-167
       test data: data.sql (C-23 input, postalCode 00000; C-04, C-10 result shape)
       tests: FulfillmentShippingServiceTest#scheduleFulfillmentFailedTest
