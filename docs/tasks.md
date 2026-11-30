@@ -143,7 +143,8 @@ review: [ ]
       test data: data.sql (C-23 input, postalCode 00000; C-04, C-10 result shape)
       tests: FulfillmentShippingServiceTest#scheduleFulfillmentFailedTest
       blocked by: T-06, T-08
-- [/] T-17 bounded AFK Flow test fulfillment failed (fulfillment side): an OrderConfirmed that fails per T-06 (C-23: a new orderId with postalCode 00000) publishes FulfillmentFailed on fulfillment-shipping.fulfillment-failed.event.avro.v1 and no FulfillmentScheduled; the OrderCancelled that follows (C-04, C-10 shape) publishes nothing
+- [x] T-17 bounded AFK Flow test fulfillment failed (fulfillment side): an OrderConfirmed that fails per T-06 (C-23: a new orderId with postalCode 00000) publishes FulfillmentFailed on fulfillment-shipping.fulfillment-failed.event.avro.v1 and no FulfillmentScheduled; the OrderCancelled that follows (C-04, C-10 shape) publishes nothing
+      done: claude-sonnet sonnet
       model: ../arcadia-editions-architecture/business-flows/place-order-flow.zfl:178-188, ../arcadia-editions-architecture/business-flows/place-order-flow.zfl:236-252, ../arcadia-editions-architecture/business-flows/place-order-flow.zfl:311-320
       test data: data.sql (C-23, C-04, C-10)
       tests: PlaceOrderFlowCancelledIntegrationTest#fulfillmentFailed
