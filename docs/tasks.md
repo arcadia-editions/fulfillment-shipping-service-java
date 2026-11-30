@@ -70,12 +70,13 @@ review: [ ]
       test data: data.sql (C-02)
       tests: OrderConfirmedConsumerServiceTest
       blocked by: T-07, T-08
-- [/] T-10 bounded AFK recordPaymentCaptured: load by orderId; no Fulfillment, not SCHEDULED, or paymentCapturedAt already set: no-op; else paymentCapturedAt = input.capturedAt, persist; no state change, no event
+- [x] T-10 bounded AFK recordPaymentCaptured: load by orderId; no Fulfillment, not SCHEDULED, or paymentCapturedAt already set: no-op; else paymentCapturedAt = input.capturedAt, persist; no state change, no event
+      done: claude-sonnet sonnet
       model: ../arcadia-editions-architecture/business-flows/place-order-flow.zfl:215-221, ../fulfillment-shipping-api/domain-model.zdl:135-140, ../fulfillment-shipping-api/domain-model.zdl:80-81
       test data: data.sql (C-20 sets, C-07 none, C-04 / C-09 / C-22 not SCHEDULED, C-01 already set)
       tests: FulfillmentShippingServiceTest#recordPaymentCapturedTest
       blocked by: T-01, T-04
-- [ ] T-11 mechanical AFK PaymentCapturedConsumerService: map PaymentCaptured (orderId, capturedAt ISO string to Instant) to RecordPaymentCapturedInput and call recordPaymentCaptured (replace the stub)
+- [/] T-11 mechanical AFK PaymentCapturedConsumerService: map PaymentCaptured (orderId, capturedAt ISO string to Instant) to RecordPaymentCapturedInput and call recordPaymentCaptured (replace the stub)
       model: ../fulfillment-shipping-api/domain-model.zdl:139, ../fulfillment-shipping-api/domain-model.zdl:100-104
       test data: data.sql (C-20)
       tests: PaymentCapturedConsumerServiceTest
