@@ -11,18 +11,9 @@ import com.arcadiaeditions.fulfillment.shipping.core.inbound.dtos.ScheduleFulfil
 import com.arcadiaeditions.fulfillment.shipping.core.inbound.dtos.ShippingAddressInput;
 import com.arcadiaeditions.fulfillment.shipping.core.outbound.jpa.FulfillmentRepository;
 import com.arcadiaeditions.fulfillment.shipping.events.avro.FulfillmentScheduled;
-import io.confluent.kafka.serializers.KafkaAvroDeserializer;
 import java.time.Duration;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.Properties;
 import java.util.UUID;
-import org.apache.kafka.clients.consumer.ConsumerConfig;
-import org.apache.kafka.clients.consumer.ConsumerRecord;
-import org.apache.kafka.clients.consumer.KafkaConsumer;
-import org.apache.kafka.common.serialization.ByteArrayDeserializer;
-import org.apache.kafka.common.serialization.StringDeserializer;
 import org.awaitility.Awaitility;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -45,7 +36,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 class TransactionalOutboxIntegrationTest {
 
     static final String FULFILLMENT_SCHEDULED_TOPIC = "fulfillment-shipping.fulfillment-scheduled.event.avro.v1";
-    static final Duration TIMEOUT = Duration.ofSeconds(60);
+    static final Duration TIMEOUT = KafkaTestSupport.TIMEOUT;
 
     @Autowired
     FulfillmentShippingService service;
@@ -65,30 +56,16 @@ class TransactionalOutboxIntegrationTest {
     @Value("${SCHEMA_REGISTRY_URL}")
     String schemaRegistryUrl;
 
-    KafkaConsumer<String, byte[]> consumer;
-    KafkaAvroDeserializer avroDeserializer;
-    final List<ConsumerRecord<String, byte[]>> received = new ArrayList<>();
+    KafkaTestSupport kafka;
 
     @BeforeEach
     void setup() {
-        received.clear();
-        var props = new Properties();
-        props.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
-        props.put(ConsumerConfig.GROUP_ID_CONFIG, "outbox-it-" + UUID.randomUUID());
-        props.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
-        props.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
-        props.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, ByteArrayDeserializer.class);
-        consumer = new KafkaConsumer<>(props);
-        avroDeserializer = new KafkaAvroDeserializer();
-        avroDeserializer.configure(
-                Map.of("schema.registry.url", schemaRegistryUrl, "specific.avro.reader", true), false);
-        consumer.subscribe(List.of(FULFILLMENT_SCHEDULED_TOPIC));
+        kafka = new KafkaTestSupport(bootstrapServers, schemaRegistryUrl, "outbox-it-", FULFILLMENT_SCHEDULED_TOPIC);
     }
 
     @AfterEach
     void cleanup() {
-        consumer.close();
-        avroDeserializer.close();
+        kafka.close();
     }
 
     @Test
@@ -106,13 +83,7 @@ class TransactionalOutboxIntegrationTest {
         String markerOrderId = "ORD-IT-" + UUID.randomUUID();
         transactionTemplate.executeWithoutResult(status -> service.scheduleFulfillment(input(markerOrderId)));
         awaitScheduled(markerOrderId);
-        Awaitility.await()
-                .pollDelay(Duration.ofSeconds(3))
-                .atMost(Duration.ofSeconds(15))
-                .until(() -> {
-                    poll();
-                    return true;
-                });
+        kafka.pollFor(Duration.ofSeconds(3));
         assertTrue(scheduledFor(orderId).isEmpty(), "rolled back: nothing on the topic");
         assertEquals(0, publicationsFor(orderId));
     }
@@ -164,22 +135,11 @@ class TransactionalOutboxIntegrationTest {
                 .addItems(new FulfillmentItemInput().setSku("SKU-003").setQuantity(1));
     }
 
-    private void poll() {
-        consumer.poll(Duration.ofMillis(500)).forEach(received::add);
-    }
-
     private List<FulfillmentScheduled> awaitScheduled(String orderId) {
-        Awaitility.await().atMost(TIMEOUT).until(() -> {
-            poll();
-            return !scheduledFor(orderId).isEmpty();
-        });
-        return scheduledFor(orderId);
+        return kafka.awaitByOrderId(orderId, FulfillmentScheduled::getOrderId);
     }
 
     private List<FulfillmentScheduled> scheduledFor(String orderId) {
-        return received.stream()
-                .map(r -> (FulfillmentScheduled) avroDeserializer.deserialize(r.topic(), r.value()))
-                .filter(e -> orderId.equals(e.getOrderId().toString()))
-                .toList();
+        return kafka.byOrderId(orderId, FulfillmentScheduled::getOrderId);
     }
 }
