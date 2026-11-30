@@ -150,8 +150,12 @@ review: [ ]
       tests: PlaceOrderFlowCancelledIntegrationTest#fulfillmentFailed
       blocked by: T-15, T-16
 
+- [/] T-22 mechanical AFK Fix round of the S3 review: T-17 fulfillmentFailed awaits the marker's FulfillmentScheduled on scheduledKafka before asserting none for the failed order (FIX FIRST); one-argument producer calls in FulfillmentShippingServiceImpl, explicit headers and their comments removed (zenwave 2.10.0-SNAPSHOT is null-safe); PlaceOrderFlowCompletedIntegrationTest:73 javadoc wrapped; markReadyToShip refusal test asserts PaymentNotCapturedException; DockerComposeInitializer schema-registry wait withStartupTimeout(3 min)
+      fixes: .zenwave/handoff/place-order-flow/reports/review-S3S4.md
+      tests: PlaceOrderFlowCancelledIntegrationTest, PlaceOrderFlowCompletedIntegrationTest, TransactionalOutboxIntegrationTest, FulfillmentShippingServiceTest
+
 ## S4 warehouse ready to ship (outside the flow's commands)
-review: [ ]
+review: [x] claude-opus PASS (.zenwave/handoff/place-order-flow/reports/review-S3S4.md)
 
 - [x] T-18 bounded AFK markReadyToShip: refused (no transition, no event, a cause that names the missing capture) while paymentCapturedAt is null; SCHEDULED to READY_TO_SHIP with readyAt from the Clock, carrierCode STAND-IN and trackingNumber TRK-<fulfillmentId> (ADR 0002, P-01 rejected), persist, emit FulfillmentReadyToShip; no inbound adapter (service method only)
       done: claude-sonnet sonnet
