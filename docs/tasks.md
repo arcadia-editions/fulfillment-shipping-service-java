@@ -150,7 +150,8 @@ review: [ ]
 ## S4 warehouse ready to ship (outside the flow's commands)
 review: [ ]
 
-- [/] T-18 bounded AFK markReadyToShip: refused (no transition, no event, a cause that names the missing capture) while paymentCapturedAt is null; SCHEDULED to READY_TO_SHIP with readyAt from the Clock, carrierCode STAND-IN and trackingNumber TRK-<fulfillmentId> (ADR 0002, P-01 rejected), persist, emit FulfillmentReadyToShip; no inbound adapter (service method only)
+- [x] T-18 bounded AFK markReadyToShip: refused (no transition, no event, a cause that names the missing capture) while paymentCapturedAt is null; SCHEDULED to READY_TO_SHIP with readyAt from the Clock, carrierCode STAND-IN and trackingNumber TRK-<fulfillmentId> (ADR 0002, P-01 rejected), persist, emit FulfillmentReadyToShip; no inbound adapter (service method only)
+      done: claude-sonnet sonnet
       model: ../arcadia-editions-architecture/business-flows/place-order-flow.zfl:54-56, ../arcadia-editions-architecture/business-flows/place-order-flow.zfl:215-221, ../fulfillment-shipping-api/domain-model.zdl:142-144, ../fulfillment-shipping-api/domain-model.zdl:169-177
       test data: data.sql (C-01 allowed, C-20 refused, C-22 not SCHEDULED)
       tests: FulfillmentShippingServiceTest#markReadyToShipTest
