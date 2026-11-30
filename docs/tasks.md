@@ -110,7 +110,7 @@ review: [x] claude-opus PASS (.zenwave/handoff/place-order-flow/reports/review-S
 path: FulfillmentScheduled > capturePayment[PaymentCaptureFailed] > voidPayment[voided] > PaymentVoided > releaseStock
       > StockReleased > cancelOrder > OrderCancelled > cancelFulfillment > FulfillmentCancelled
       > sendOrderCancelledNotification > end orderCancelled
-review: [ ]
+review: [x] claude-opus PASS (.zenwave/handoff/place-order-flow/reports/review-S2.md)
 
 - [x] T-13 bounded AFK cancelFulfillment: load by orderId; no Fulfillment, FAILED or CANCELLED: no-op, no event (Optional.empty()); SCHEDULED or READY_TO_SHIP: CANCELLED, cancelledAt from the Clock, cancellationReason = input.reason, persist, emit FulfillmentCancelled (replace the TODO CUSTOM_REQUIRED lookup)
       done: claude-sonnet sonnet
