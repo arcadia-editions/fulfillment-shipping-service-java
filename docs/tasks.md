@@ -88,7 +88,7 @@ review: [ ]
       test data: data.sql (C-01, C-02, C-20)
       tests: PlaceOrderFlowCompletedTest
       blocked by: T-09, T-11
-- [ ] T-19 bounded AFK Transactional outbox test (ADR 0003): scheduleFulfillment in a transaction that rolls back leaves no event_publication row and nothing on fulfillment-shipping.fulfillment-scheduled.event.avro.v1; after commit the FulfillmentScheduled arrives on Kafka and its publication is completed
+- [/] T-19 bounded AFK Transactional outbox test (ADR 0003): scheduleFulfillment in a transaction that rolls back leaves no event_publication row and nothing on fulfillment-shipping.fulfillment-scheduled.event.avro.v1; after commit the FulfillmentScheduled arrives on Kafka and its publication is completed
       model: ../arcadia-editions-architecture/business-flows/place-order-flow.zfl:184-200, ../fulfillment-shipping-api/domain-model.zdl:152-158
       test data: data.sql (C-02 input)
       adr: docs/adr/0003-transactional-outbox-with-spring-modulith.md
