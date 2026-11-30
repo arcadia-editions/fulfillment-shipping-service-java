@@ -108,8 +108,73 @@ class FulfillmentShippingServiceTest {
         assertTrue(events.getOnFulfillmentFailedCapturedMessages().isEmpty());
     }
 
+    private void assertNoEvents() {
+        var events = context.getEventsProducerInMemoryContext().fulfillmentShippingEventsProducer();
+        assertTrue(events.getOnFulfillmentScheduledCapturedMessages().isEmpty());
+        assertTrue(events.getOnFulfillmentFailedCapturedMessages().isEmpty());
+        assertTrue(events.getOnFulfillmentReadyToShipCapturedMessages().isEmpty());
+        assertTrue(events.getOnFulfillmentCancelledCapturedMessages().isEmpty());
+    }
+
+    private void assertRecordPaymentCapturedNoOp(String orderId, FulfillmentStatus status) {
+        var before = fulfillmentRepository.findByOrderId(orderId).orElseThrow();
+        var beforeCapturedAt = before.getPaymentCapturedAt();
+        var input = new RecordPaymentCapturedInput()
+                .setOrderId(orderId)
+                .setCapturedAt(Instant.parse("2026-11-01T10:00:00Z"));
+
+        fulfillmentShippingService.recordPaymentCaptured(input);
+
+        var after = fulfillmentRepository.findByOrderId(orderId).orElseThrow();
+        assertEquals(status, after.getStatus());
+        assertEquals(beforeCapturedAt, after.getPaymentCapturedAt());
+        assertNoEvents();
+    }
+
     @Test
-    void recordPaymentCapturedTest() { // TODO: implement this test
+    void recordPaymentCapturedTest() {
+        // C-20: SCHEDULED, capture pending
+        var capturedAt = Instant.parse("2026-10-14T09:55:40Z");
+        var input = new RecordPaymentCapturedInput().setOrderId("ORD-020").setCapturedAt(capturedAt);
+
+        var result = fulfillmentShippingService.recordPaymentCaptured(input);
+
+        assertTrue(result.isPresent());
+        assertEquals(capturedAt, result.get().getPaymentCapturedAt());
+        var stored = fulfillmentRepository.findByOrderId("ORD-020").orElseThrow();
+        assertEquals(capturedAt, stored.getPaymentCapturedAt());
+        assertEquals(FulfillmentStatus.SCHEDULED, stored.getStatus());
+        assertNoEvents();
+    }
+
+    @Test
+    void recordPaymentCapturedWithoutFulfillmentIsNoOpTest() {
+        // C-07: no row
+        var input = new RecordPaymentCapturedInput()
+                .setOrderId("ORD-007")
+                .setCapturedAt(Instant.parse("2026-11-01T10:00:00Z"));
+
+        var result = fulfillmentShippingService.recordPaymentCaptured(input);
+
+        assertTrue(result.isEmpty());
+        assertTrue(fulfillmentRepository.findByOrderId("ORD-007").isEmpty());
+        assertNoEvents();
+    }
+
+    @Test
+    void recordPaymentCapturedNotScheduledIsNoOpTest() {
+        assertRecordPaymentCapturedNoOp("ORD-004", FulfillmentStatus.FAILED); // C-04
+        assertRecordPaymentCapturedNoOp("ORD-009", FulfillmentStatus.CANCELLED); // C-09
+        assertRecordPaymentCapturedNoOp("ORD-022", FulfillmentStatus.READY_TO_SHIP); // C-22
+    }
+
+    @Test
+    void recordPaymentCapturedRedeliveryIsNoOpTest() {
+        // C-01: already set, keeps the original capturedAt
+        assertRecordPaymentCapturedNoOp("ORD-001", FulfillmentStatus.SCHEDULED);
+        assertEquals(
+                Instant.parse("2026-09-26T13:05:40Z"),
+                fulfillmentRepository.findByOrderId("ORD-001").orElseThrow().getPaymentCapturedAt());
     }
 
     @Test
