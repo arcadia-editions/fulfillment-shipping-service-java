@@ -92,7 +92,10 @@ class OrderConfirmedConsumerServiceTest {
         assertTrue(events.getOnFulfillmentFailedCapturedMessages().isEmpty());
     }
 
-    /** C-02 input from orders' ORD-002 (data.sql). version and confirmedAt are on the event and have no fulfillment target. */
+    /**
+     * C-02 input from orders' ORD-002 (data.sql). version and confirmedAt are on the event and have no fulfillment
+     * target.
+     */
     private static OrderConfirmed orderConfirmedOrd002() {
         var address = new OrderConfirmedShippingAddress(
                 "Arcadia Customer 2", "2 Book Lane", null, "Madrid", null, "28002", "ES");
