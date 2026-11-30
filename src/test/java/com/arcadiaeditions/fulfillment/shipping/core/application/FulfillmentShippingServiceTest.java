@@ -181,7 +181,74 @@ class FulfillmentShippingServiceTest {
     void markReadyToShipTest() { // TODO: implement this test
     }
 
+    private void assertCancelled(String orderId, String fulfillmentId, String customerId) {
+        var input = new CancelFulfillmentInput().setOrderId(orderId).setReason("PAYMENT_VOIDED");
+
+        var result = fulfillmentShippingService.cancelFulfillment(input);
+
+        assertTrue(result.isPresent());
+        var stored = fulfillmentRepository.findByOrderId(orderId).orElseThrow();
+        assertEquals(FulfillmentStatus.CANCELLED, stored.getStatus());
+        assertEquals(TestClock.NOW, stored.getCancelledAt());
+        assertEquals("PAYMENT_VOIDED", stored.getCancellationReason());
+        assertEquals(FulfillmentStatus.CANCELLED, result.get().getStatus());
+        var events = context.getEventsProducerInMemoryContext().fulfillmentShippingEventsProducer();
+        assertEquals(1, events.getOnFulfillmentCancelledCapturedMessages().size());
+        assertTrue(events.getOnFulfillmentScheduledCapturedMessages().isEmpty());
+        assertTrue(events.getOnFulfillmentFailedCapturedMessages().isEmpty());
+        assertTrue(events.getOnFulfillmentReadyToShipCapturedMessages().isEmpty());
+        var cancelled = (com.arcadiaeditions.fulfillment.shipping.events.avro.FulfillmentCancelled)
+                events.getOnFulfillmentCancelledCapturedMessages().get(0).getPayload();
+        assertEquals(orderId, cancelled.getOrderId().toString());
+        assertEquals(fulfillmentId, cancelled.getFulfillmentId().toString());
+        assertEquals(customerId, cancelled.getCustomerId().toString());
+        assertEquals("PAYMENT_VOIDED", cancelled.getReason().toString());
+        assertEquals(TestClock.NOW, Instant.parse(cancelled.getCancelledAt()));
+    }
+
+    private void assertCancelNoOp(String orderId, FulfillmentStatus status) {
+        var before = fulfillmentRepository.findByOrderId(orderId).orElseThrow();
+        var beforeCancelledAt = before.getCancelledAt();
+        var beforeReason = before.getCancellationReason();
+
+        var result = fulfillmentShippingService.cancelFulfillment(
+                new CancelFulfillmentInput().setOrderId(orderId).setReason("OTHER"));
+
+        assertTrue(result.isEmpty());
+        var after = fulfillmentRepository.findByOrderId(orderId).orElseThrow();
+        assertEquals(status, after.getStatus());
+        assertEquals(beforeCancelledAt, after.getCancelledAt());
+        assertEquals(beforeReason, after.getCancellationReason());
+        assertNoEvents();
+    }
+
     @Test
-    void cancelFulfillmentTest() { // TODO: implement this test
+    void cancelFulfillmentTest() {
+        // C-21: SCHEDULED
+        assertCancelled("ORD-021", "FUL-021", "CUST-021");
+    }
+
+    @Test
+    void cancelFulfillmentFromReadyToShipTest() {
+        // C-22: READY_TO_SHIP
+        assertCancelled("ORD-022", "FUL-022", "CUST-022");
+    }
+
+    @Test
+    void cancelFulfillmentWithoutFulfillmentIsNoOpTest() {
+        // C-07: no row
+        var result = fulfillmentShippingService.cancelFulfillment(
+                new CancelFulfillmentInput().setOrderId("ORD-007").setReason("PAYMENT_VOIDED"));
+
+        assertTrue(result.isEmpty());
+        assertTrue(fulfillmentRepository.findByOrderId("ORD-007").isEmpty());
+        assertNoEvents();
+    }
+
+    @Test
+    void cancelFulfillmentFailedOrCancelledIsNoOpTest() {
+        assertCancelNoOp("ORD-004", FulfillmentStatus.FAILED); // C-04
+        assertCancelNoOp("ORD-010", FulfillmentStatus.FAILED); // C-10
+        assertCancelNoOp("ORD-009", FulfillmentStatus.CANCELLED); // C-09
     }
 }
