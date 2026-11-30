@@ -53,7 +53,8 @@ review: [x] claude-opus PASS (.zenwave/handoff/place-order-flow/reports/review-S
       test data: data.sql (C-02 for a consumed OrderConfirmed, C-21 for a produced FulfillmentCancelled)
       blocked by: T-01
 
-- [/] T-21 mechanical AFK Test Docker host ports per ADR 0004 (default + 100 x 4): docker-compose.yml publishes ${POSTGRES_PORT:-5432}, ${KAFKA_PORT:-9092} (also the advertised external listener), ${KAFKA_PORT_2:-19092}, ${SCHEMA_REGISTRY_PORT:-8081}, ${ZOOKEEPER_PORT:-2181}; DockerComposeInitializer sets 5832/9492/19492/8481/2581 with withEnv, probes them, exports DATASOURCE_URL, KAFKA_BOOTSTRAP_SERVERS, SCHEMA_REGISTRY_URL; application-test.yml and test fallbacks use the test ports; application-default.yml and local dev stay on the defaults; overlay Commands updated
+- [x] T-21 mechanical AFK Test Docker host ports per ADR 0004 (default + 100 x 4): docker-compose.yml publishes ${POSTGRES_PORT:-5432}, ${KAFKA_PORT:-9092} (also the advertised external listener), ${KAFKA_PORT_2:-19092}, ${SCHEMA_REGISTRY_PORT:-8081}, ${ZOOKEEPER_PORT:-2181}; DockerComposeInitializer sets 5832/9492/19492/8481/2581 with withEnv, probes them, exports DATASOURCE_URL, KAFKA_BOOTSTRAP_SERVERS, SCHEMA_REGISTRY_URL; application-test.yml and test fallbacks use the test ports; application-default.yml and local dev stay on the defaults; overlay Commands updated
+      done: grok grok-4.7
       adr: docs/adr/0004-docker-host-ports-offset-by-http-port.md
       tests: FulfillmentRepositoryIntegrationTest, StreamBindingsIntegrationTest, PlaceOrderFlowCompletedIntegrationTest
 
@@ -142,7 +143,7 @@ review: [ ]
       test data: data.sql (C-23 input, postalCode 00000; C-04, C-10 result shape)
       tests: FulfillmentShippingServiceTest#scheduleFulfillmentFailedTest
       blocked by: T-06, T-08
-- [ ] T-17 bounded AFK Flow test fulfillment failed (fulfillment side): an OrderConfirmed that fails per T-06 (C-23: a new orderId with postalCode 00000) publishes FulfillmentFailed on fulfillment-shipping.fulfillment-failed.event.avro.v1 and no FulfillmentScheduled; the OrderCancelled that follows (C-04, C-10 shape) publishes nothing
+- [/] T-17 bounded AFK Flow test fulfillment failed (fulfillment side): an OrderConfirmed that fails per T-06 (C-23: a new orderId with postalCode 00000) publishes FulfillmentFailed on fulfillment-shipping.fulfillment-failed.event.avro.v1 and no FulfillmentScheduled; the OrderCancelled that follows (C-04, C-10 shape) publishes nothing
       model: ../arcadia-editions-architecture/business-flows/place-order-flow.zfl:178-188, ../arcadia-editions-architecture/business-flows/place-order-flow.zfl:236-252, ../arcadia-editions-architecture/business-flows/place-order-flow.zfl:311-320
       test data: data.sql (C-23, C-04, C-10)
       tests: PlaceOrderFlowCancelledIntegrationTest#fulfillmentFailed
