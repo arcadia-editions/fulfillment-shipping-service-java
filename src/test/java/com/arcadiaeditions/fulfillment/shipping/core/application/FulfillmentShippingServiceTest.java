@@ -1,5 +1,6 @@
 package com.arcadiaeditions.fulfillment.shipping.core.application;
 
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import com.arcadiaeditions.fulfillment.shipping.config.*;
@@ -46,5 +47,20 @@ class FulfillmentShippingServiceTest {
 
     @Test
     void cancelFulfillmentTest() { // TODO: implement this test
+    }
+
+    /** The in-memory service reads the fixed test "now" from data.sql (T-03). Command behavior is later tasks. */
+    @Test
+    void clockIsFixedAtTestNow() {
+        assertSame(TestClock.FIXED, fulfillmentShippingService.clock());
+        assertEquals(TestClock.NOW, fulfillmentShippingService.clock().instant());
+        assertEquals(TestClock.FIXED, new TestClockConfiguration().clock());
+    }
+
+    @Test
+    void mainClockIsSystemUtc() {
+        var clock = new ClockConfiguration().clock();
+        assertEquals(ZoneOffset.UTC, clock.getZone());
+        assertNotEquals(TestClock.NOW, clock.instant());
     }
 }

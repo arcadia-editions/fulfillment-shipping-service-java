@@ -33,13 +33,23 @@ public class FulfillmentShippingServiceImpl implements FulfillmentShippingServic
     private final EventsMapper eventsMapper = EventsMapper.INSTANCE;
     private final FulfillmentShippingEventsProducer eventsProducer;
 
+    /** scheduledAt, failedAt, readyAt, cancelledAt. */
+    private final Clock clock;
+
     /**
      * Constructor.
      */
     public FulfillmentShippingServiceImpl(
-            FulfillmentRepository fulfillmentRepository, FulfillmentShippingEventsProducer eventsProducer) {
+            FulfillmentRepository fulfillmentRepository,
+            FulfillmentShippingEventsProducer eventsProducer,
+            Clock clock) {
         this.fulfillmentRepository = fulfillmentRepository;
         this.eventsProducer = eventsProducer;
+        this.clock = clock;
+    }
+
+    Clock clock() {
+        return clock;
     }
 
     public Fulfillment scheduleFulfillment(ScheduleFulfillmentInput input) {
