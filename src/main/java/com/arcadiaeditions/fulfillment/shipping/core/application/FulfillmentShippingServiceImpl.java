@@ -113,14 +113,24 @@ public class FulfillmentShippingServiceImpl implements FulfillmentShippingServic
                 .findById(id)
                 .map(existingFulfillment -> {
                     FulfillmentTransitions.ensureCanMarkReadyToShip(existingFulfillment);
+                    // the warehouse ships only after capture: refused, no transition, no event
+                    if (existingFulfillment.getPaymentCapturedAt() == null) {
+                        throw new PaymentNotCapturedException(existingFulfillment.getFulfillmentId());
+                    }
                     existingFulfillment.setStatus(FulfillmentStatus.READY_TO_SHIP);
+                    existingFulfillment.setReadyAt(clock.instant());
+                    // stand-in carrier values, no warehouse in the demo (ADR 0002)
+                    existingFulfillment.setCarrierCode("STAND-IN");
+                    existingFulfillment.setTrackingNumber("TRK-" + existingFulfillment.getFulfillmentId());
                     return existingFulfillment;
                 })
                 .map(fulfillmentRepository::save)
                 .orElseThrow();
         // emit events
         var fulfillmentReadyToShip = eventsMapper.asFulfillmentReadyToShip(fulfillment);
-        eventsProducer.onFulfillmentReadyToShip(fulfillmentReadyToShip);
+        // the generated default producer (outbox, ADR 0003) puts the binding into the headers: not null
+        eventsProducer.onFulfillmentReadyToShip(
+                fulfillmentReadyToShip, new FulfillmentShippingEventsProducer.FulfillmentReadyToShipHeaders());
         return fulfillment;
     }
 
