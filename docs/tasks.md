@@ -32,7 +32,8 @@ review: [ ]
       tests: FulfillmentRepositoryIntegrationTest#updateTest
 - [x] T-02 bounded HITL ArchitectureTest fails: core.application (FulfillmentShippingServiceImpl.eventsProducer) uses the generated producer in asyncapi.provider (outside the hexagon, as zenwave-scripts.zw sets it). Decide: allow the dependency in the rule, or put an outbound port in core.outbound; record it as an ADR (same decision as orders and catalog). Decided 2026-11-25 by the person: allow it in the rule (EventProducerSDK layer), docs/adr/0001-core-application-uses-generated-event-producers.md
       tests: ArchitectureTest
-- [/] T-03 mechanical AFK Inject a java.time.Clock (system clock in main, fixed 2026-10-14T10:00:00Z in tests) for scheduledAt, failedAt, readyAt and cancelledAt
+- [x] T-03 mechanical AFK Inject a java.time.Clock (system clock in main, fixed 2026-10-14T10:00:00Z in tests) for scheduledAt, failedAt, readyAt and cancelledAt
+      done: grok grok-4.7
       test data: data.sql header (fixed test "now" 2026-10-14T10:00:00Z)
       tests: FulfillmentShippingServiceTest
       blocked by: T-01
@@ -46,7 +47,7 @@ review: [ ]
 - [x] T-06 bounded HITL Decide what makes scheduleFulfillment answer FAILED instead of SCHEDULED (warehouse issue, carrier problem, item damage: which system or rule decides, from which input) and the failureReason values; record it as an ADR (fixtures assume CARRIER_UNAVAILABLE, A-02; the modulith uses a FulfillmentDecision port with a stand-in). Decided 2026-11-26 for the demo: FulfillmentDecision port with a stand-in as the modulith: postalCode 00000 answers FAILED CARRIER_UNAVAILABLE, anything else SCHEDULED; docs/adr/0002-stand-in-fulfillment-decision.md
       model: ../arcadia-editions-architecture/business-flows/place-order-flow.zfl:178-188, ../fulfillment-shipping-api/domain-model.zdl:130-133, ../fulfillment-shipping-api/domain-model.zdl:160-167
       test data: data.sql (C-04, C-10)
-- [ ] T-07 mechanical AFK Spring Cloud Stream bindings in application.yml for the produced channels (bindings on-fulfillment-scheduled-out, on-fulfillment-failed-out, on-fulfillment-ready-to-ship-out, on-fulfillment-cancelled-out: the outbox of ADR 0003 sends to the binding name, so each needs its destination topic) and the consumed order-confirmed-event-v1, order-cancelled-event-v1, payment-captured-event-v1, replacing the archetype's on-customer-event
+- [/] T-07 mechanical AFK Spring Cloud Stream bindings in application.yml for the produced channels (bindings on-fulfillment-scheduled-out, on-fulfillment-failed-out, on-fulfillment-ready-to-ship-out, on-fulfillment-cancelled-out: the outbox of ADR 0003 sends to the binding name, so each needs its destination topic) and the consumed order-confirmed-event-v1, order-cancelled-event-v1, payment-captured-event-v1, replacing the archetype's on-customer-event
       model: ../fulfillment-shipping-api/domain-model.zdl:131, ../fulfillment-shipping-api/domain-model.zdl:139, ../fulfillment-shipping-api/domain-model.zdl:147, ../fulfillment-shipping-api/domain-model.zdl:152, ../fulfillment-shipping-api/domain-model.zdl:160, ../fulfillment-shipping-api/domain-model.zdl:169, ../fulfillment-shipping-api/domain-model.zdl:180
       test data: data.sql (C-02 for a consumed OrderConfirmed, C-21 for a produced FulfillmentCancelled)
       blocked by: T-01
