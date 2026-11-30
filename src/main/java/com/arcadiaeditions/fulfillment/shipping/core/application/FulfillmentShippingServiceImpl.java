@@ -56,13 +56,21 @@ public class FulfillmentShippingServiceImpl implements FulfillmentShippingServic
 
         log.debug("Request scheduleFulfillment: {}", input);
 
-        var fulfillment = fulfillmentShippingServiceMapper.update(new Fulfillment(), input);
-        // TODO: implement this method
+        // redelivery: a Fulfillment exists for orderId, no change, no event
+        var existing = fulfillmentRepository.findByOrderId(input.getOrderId());
+        if (existing.isPresent()) {
+            return existing.get();
+        }
+        // seam for T-16 (ADR 0002): a FulfillmentDecision stand-in decides FAILED here; only SCHEDULED for now
+        var now = clock.instant();
+        var fulfillment = fulfillmentShippingServiceMapper.asFulfillment(input);
+        fulfillment.setFulfillmentId(UuidV7.generate(now).toString());
+        fulfillment.setStatus(FulfillmentStatus.SCHEDULED);
+        fulfillment.setScheduledAt(now);
+        fulfillment = fulfillmentRepository.save(fulfillment);
         // emit events
         var fulfillmentScheduled = eventsMapper.asFulfillmentScheduled(fulfillment);
         eventsProducer.onFulfillmentScheduled(fulfillmentScheduled);
-        var fulfillmentFailed = eventsMapper.asFulfillmentFailed(fulfillment);
-        eventsProducer.onFulfillmentFailed(fulfillmentFailed);
         return fulfillment;
     }
 
