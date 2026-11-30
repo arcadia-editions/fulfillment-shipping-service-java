@@ -26,7 +26,7 @@ Baseline failures (mvn verify, 2026-11-26, outbox on): FulfillmentRepositoryInte
 ## S0 Baseline
 review: [ ]
 
-- [ ] T-01 mechanical AFK Generated tests that should pass do: FulfillmentRepositoryIntegrationTest#updateTest without Instant.now() and without comparing embedded objects that have no equals
+- [/] T-01 mechanical AFK Generated tests that should pass do: FulfillmentRepositoryIntegrationTest#updateTest without Instant.now() and without comparing embedded objects that have no equals
       test data: data.sql (C-01, id 1)
       tests: FulfillmentRepositoryIntegrationTest#updateTest
 - [x] T-02 bounded HITL ArchitectureTest fails: core.application (FulfillmentShippingServiceImpl.eventsProducer) uses the generated producer in asyncapi.provider (outside the hexagon, as zenwave-scripts.zw sets it). Decide: allow the dependency in the rule, or put an outbound port in core.outbound; record it as an ADR (same decision as orders and catalog). Decided 2026-11-25 by the person: allow it in the rule (EventProducerSDK layer), docs/adr/0001-core-application-uses-generated-event-producers.md
