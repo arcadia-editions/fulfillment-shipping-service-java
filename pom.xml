@@ -43,7 +43,7 @@
 		<spring-modulith-events-scs.version>1.3.1</spring-modulith-events-scs.version>
 
 
-		<zenwave.version>2.8.1</zenwave.version>
+		<zenwave.version>2.10.0-SNAPSHOT</zenwave.version>
 		<openapi-generator-maven-plugin.version>7.17.0</openapi-generator-maven-plugin.version>
 
 		<jakarta.validation-api.version>3.1.1</jakarta.validation-api.version>
