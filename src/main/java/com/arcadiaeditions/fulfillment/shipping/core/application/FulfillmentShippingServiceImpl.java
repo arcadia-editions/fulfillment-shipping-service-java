@@ -74,9 +74,15 @@ public class FulfillmentShippingServiceImpl implements FulfillmentShippingServic
 
         log.debug("Request recordPaymentCaptured: {}", input);
 
-        var fulfillment = fulfillmentShippingServiceMapper.update(new Fulfillment(), input);
-        // TODO: implement this method
-        return Optional.ofNullable(fulfillment);
+        // no Fulfillment, not SCHEDULED, or already recorded (redelivery): no-op, no event
+        return fulfillmentRepository
+                .findByOrderId(input.getOrderId())
+                .filter(existing ->
+                        existing.getStatus() == FulfillmentStatus.SCHEDULED && existing.getPaymentCapturedAt() == null)
+                .map(existing -> {
+                    existing.setPaymentCapturedAt(input.getCapturedAt());
+                    return fulfillmentRepository.save(existing);
+                });
     }
 
     public Fulfillment markReadyToShip(Long id) {
