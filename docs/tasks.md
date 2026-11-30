@@ -108,12 +108,13 @@ path: FulfillmentScheduled > capturePayment[PaymentCaptureFailed] > voidPayment[
       > sendOrderCancelledNotification > end orderCancelled
 review: [ ]
 
-- [/] T-13 bounded AFK cancelFulfillment: load by orderId; no Fulfillment, FAILED or CANCELLED: no-op, no event (Optional.empty()); SCHEDULED or READY_TO_SHIP: CANCELLED, cancelledAt from the Clock, cancellationReason = input.reason, persist, emit FulfillmentCancelled (replace the TODO CUSTOM_REQUIRED lookup)
+- [x] T-13 bounded AFK cancelFulfillment: load by orderId; no Fulfillment, FAILED or CANCELLED: no-op, no event (Optional.empty()); SCHEDULED or READY_TO_SHIP: CANCELLED, cancelledAt from the Clock, cancellationReason = input.reason, persist, emit FulfillmentCancelled (replace the TODO CUSTOM_REQUIRED lookup)
+      done: claude-sonnet sonnet
       model: ../arcadia-editions-architecture/business-flows/place-order-flow.zfl:311-320, ../fulfillment-shipping-api/domain-model.zdl:146-149, ../fulfillment-shipping-api/domain-model.zdl:106-110, ../fulfillment-shipping-api/domain-model.zdl:179-187
       test data: data.sql (C-21 from SCHEDULED, C-22 from READY_TO_SHIP, C-07 none, C-04 / C-10 FAILED, C-09 CANCELLED)
       tests: FulfillmentShippingServiceTest#cancelFulfillmentTest
       blocked by: T-03, T-04
-- [ ] T-14 mechanical AFK OrderCancelledConsumerService: map OrderCancelled (orderId, reason) to CancelFulfillmentInput and call cancelFulfillment (replace the stub)
+- [/] T-14 mechanical AFK OrderCancelledConsumerService: map OrderCancelled (orderId, reason) to CancelFulfillmentInput and call cancelFulfillment (replace the stub)
       model: ../fulfillment-shipping-api/domain-model.zdl:147, ../fulfillment-shipping-api/domain-model.zdl:106-110
       test data: data.sql (C-21)
       tests: OrderCancelledConsumerServiceTest
