@@ -1,5 +1,6 @@
 package com.arcadiaeditions.fulfillment.shipping.infrastructure.jpa;
 
+import com.arcadiaeditions.fulfillment.shipping.config.TestClock;
 import com.arcadiaeditions.fulfillment.shipping.core.domain.*;
 import com.arcadiaeditions.fulfillment.shipping.core.outbound.jpa.FulfillmentRepository;
 import jakarta.persistence.EntityManager;
@@ -88,7 +89,7 @@ class FulfillmentRepositoryIntegrationTest extends BaseRepositoryIntegrationTest
     void updateTest() {
         var id = 1L;
         // Fixed test now from data.sql. A whole second survives PostgreSQL timestamp(6) truncation.
-        var at = Instant.parse("2026-10-14T10:00:00Z");
+        var at = TestClock.NOW;
         var address = new ShippingAddress()
                 .setName("n")
                 .setLine1("l1")

@@ -48,10 +48,6 @@ public class FulfillmentShippingServiceImpl implements FulfillmentShippingServic
         this.clock = clock;
     }
 
-    Clock clock() {
-        return clock;
-    }
-
     public Fulfillment scheduleFulfillment(ScheduleFulfillmentInput input) {
 
         log.debug("Request scheduleFulfillment: {}", input);
