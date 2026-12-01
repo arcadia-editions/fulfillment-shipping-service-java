@@ -1,0 +1,65 @@
+# place-order-flow AFK log
+
+- 2026-11-30 start. baseline baseline/place-order-flow-5. routing: grok only mechanical, no codex (b8578ad).
+- 2026-11-30 S0 base: b8578ad.
+- 2026-11-30 T-01 -> grok grok-4.7 (clone .zenwave/work/T-01).
+- 2026-11-30 T-01 grok first start failed: relative --prompt-file resolved against --cwd; restarted with absolute paths (use absolute paths for grok).
+- 2026-11-30 T-01 merged (grok grok-4.7); focused IT 5/5 green rechecked.
+- 2026-11-30 T-04 -> grok grok-4.7 (clone .zenwave/work/T-04).
+- 2026-11-30 T-04 merged (grok grok-4.7); IT 6/6 + in-memory 1/1 green rechecked.
+- 2026-11-30 T-03 -> grok grok-4.7 (clone .zenwave/work/T-03).
+- 2026-11-30 T-03 merged (grok grok-4.7); service 6/6, ArchitectureTest 2/2, repo IT 6/6 (Spring context boots with test Clock) rechecked.
+- 2026-11-30 T-07 -> grok grok-4.7 (clone .zenwave/work/T-07).
+- 2026-11-30 T-07 grok done; diff matches orders-checkout Kafka config. Recheck blocked: catalog-inventory-service-java AFK (T-17) Testcontainers stack on same fixed ports 5432/9092/8081/2181; waiting then rerun.
+- 2026-11-30 T-07 merged (grok grok-4.7); StreamBindings IT 3/3, repo IT 6/6, ArchitectureTest 2/2 rechecked.
+- 2026-11-30 S0 done: range b8578ad..094cc606ecc99a9498310f0e18a7c8f6f57b0dbd. Review -> claude-opus (clone .zenwave/work/review-S0).
+- 2026-11-30 S1 base: 094cc606ecc99a9498310f0e18a7c8f6f57b0dbd. T-08 -> claude-sonnet (clone .zenwave/work/T-08).
+- 2026-11-30 T-08 merged (claude-sonnet). Worker wrote code before test (no RED); orchestrator verified red against the stub (2 errors) and green 7/7.
+- 2026-11-30 T-09 -> grok grok-4.7 (clone .zenwave/work/T-09).
+- 2026-11-30 S0 review PASS (claude-opus). Accepted 3 SHOULD FIX (Clock setup, as orders-checkout) as T-20 in S1, verified by S1 review. Notes kept: key serdes Long (all but orders; no keys sent), StreamBindings test repeats yaml strings (T-12/T-19 cover delivery). Merge commits get trailers from now on.
+- 2026-11-30 T-09 merged (grok grok-4.7); consumer 2/2, service 7/7, ArchitectureTest 2/2 rechecked.
+- 2026-11-30 T-20 -> grok grok-4.7 (clone .zenwave/work/T-20).
+- 2026-11-30 T-20 merged (grok grok-4.7); refactor, no RED possible; clock 1/1, service 5/5, consumer 2/2, arch 2/2, repo IT 6/6 (Spring context with @Primary fixed clock) rechecked.
+- 2026-11-30 T-10 -> claude-sonnet (clone .zenwave/work/T-10).
+- 2026-11-30 T-10 merged (claude-sonnet); RED 2/8 shown; service 8/8, consumer 2/2, arch 2/2 rechecked.
+- 2026-11-30 T-11 -> grok grok-4.7 (clone .zenwave/work/T-11).
+- 2026-11-30 T-11 merged (grok grok-4.7); RED shown; consumers 2/2+2/2, service 8/8, arch 2/2 rechecked.
+- 2026-11-30 T-12 -> claude-sonnet (clone .zenwave/work/T-12).
+- 2026-11-30 T-12 claude-sonnet done: flow IT found a production bug: generated DefaultFulfillmentShippingEventsProducer (outbox mode, ADR 0003) does headers.put(...) with null headers -> NPE; 1-arg producer default passes null; in-memory producer hid it. Worker fix: service passes new FulfillmentScheduledHeaders(). Same needed in T-13/T-16/T-18 (prompts say so). Generator fix is the person's (ZenWave SDK outbox template). Orchestrator recheck running.
+- 2026-11-30 person: fix outbox null-headers bug in zenwave-sdk (opus subagent, no commit), build locally, bump zenwave.version to the snapshot (uncommitted, integration worktree).
+- 2026-11-30 T-12 merged (claude-sonnet); flow IT 2/2 + unit rechecked. T-19 held until zenwave-sdk snapshot verified.
+- 2026-11-30 zenwave-sdk fix (opus subagent, uncommitted): modulith outbox Producer.java.hbs (asyncapi-generator shared + scs3) copies headers into new _headers, null-safe; asyncapi-generator 24/24, scs3 18/18; installed 2.10.0-SNAPSHOT to ~/.m2. No template change 2.8.1..HEAD otherwise. integration pom zenwave.version -> 2.10.0-SNAPSHOT (UNCOMMITTED); generated producer checked. Verifying flow IT without workaround in .zenwave/work/verify-sdk.
+- 2026-11-30 verify-sdk: snapshot + 1-arg producer call (no workaround): flow IT 2/2, unit green. Fix proven. Pending person: commit snapshot pom or keep 2.8.1; drop workaround after release.
+- 2026-11-30 T-19 -> claude-sonnet (clone .zenwave/work/T-19, zenwave 2.8.1 + headers workaround as committed).
+- 2026-11-30 person: zenwave-sdk subagent to commit (no coauthor tag) and push to develop. Sent.
+- 2026-11-30 zenwave-sdk fix committed 50fe7434 (no coauthor) and pushed to develop by orchestrator on the person's direct instruction (subagent declined relayed approval).
+- 2026-11-30 T-19 merged (claude-sonnet); outbox IT 2/2 rechecked (after 1 port-race retry). Rollback path not proven to discriminate: flagged to S1 review.
+- 2026-11-30 S1 done: range 094cc60..ecbad31. Review -> claude-opus (clone .zenwave/work/review-S1).
+- 2026-11-30 S2 base: ecbad31. T-13 -> claude-sonnet (clone .zenwave/work/T-13).
+- 2026-11-30 T-13 merged (claude-sonnet); RED 2/11 shown; service 11/11, consumers, arch rechecked; EventsMapper reason <- cancellationReason fixed.
+- 2026-11-30 T-14 -> grok grok-4.7 (clone .zenwave/work/T-14).
+- 2026-11-30 T-14 merged (grok grok-4.7); RED shown; consumer 2/2, service 11/11, arch 2/2 rechecked.
+- 2026-11-30 T-16 -> claude-sonnet (clone .zenwave/work/T-16); T-15 waits (Docker held by S1 review). S3 base: ae0d07c.
+- 2026-11-30 S1 review PASS (claude-opus). S0 fix round verified. T-19 rollback path confirmed discriminating by mutant. Accepted: headers workaround in T-13/T-16/T-18 prompts; extract Kafka IT helpers in T-15. Notes kept: javadoc >120 cols (nit), Kafka 60 s wait in DockerComposeInitializer tight, suite ~8 min (overlay says 5). Board tests renamed to *IntegrationTest. T-15 after T-16 (same context, sequential).
+- 2026-11-30 T-16 merged (claude-sonnet); RED shown; all unit tests 24/24 rechecked; EventsMapper reason <- failureReason.
+- 2026-11-30 T-15 -> claude-sonnet (clone .zenwave/work/T-15).
+- 2026-11-30 T-15 merged (claude-sonnet); cancelled IT 1/1, completed 2/2, outbox 2/2 rechecked (1 docker-race retry).
+- 2026-11-30 S2 done: range c734b59..8822754 (T-13 16c118f, T-14 006d2b6, T-15). Review -> claude-opus (clone review-S2). T-16 (S3) merged inside the range: reviewer told to judge only S2 tasks.
+- 2026-11-30 T-18 -> claude-sonnet (clone .zenwave/work/T-18). T-17 waits for Docker (S2 review).
+- 2026-11-30 person: own docker ports (offset = HTTP port digit, 8104 -> +4). T-21 added to S0 (S0 review stays [x]; verified by next review). T-21 -> grok, parallel to T-18 (no shared files).
+- 2026-11-30 T-21 -> grok grok-4.7 (clone .zenwave/work/T-21).
+- 2026-11-30 person: schema registry base 828X -> 8284. Grok T-21 stopped before any change, prompt updated, restarted. (A grok process running is catalog-inventory's T-36, not ours.)
+- 2026-11-30 T-18 merged (claude-sonnet); RED shown; all unit 26/26 rechecked. S4 complete.
+- 2026-11-30 person: ADR 0004 (test ports default+100X; X=4 -> 5832/9492/19492/8481/2581, local dev on defaults) replaces the earlier offsets. Copied onto afk branch (64ecc04; untracked in the person's checkout). T-21 grok stopped (no changes), clone refreshed to 64ecc04, restarted with the ADR as spec.
+- 2026-11-30 S2 review PASS (claude-opus), 38/38 in one run, S1 follow-ups resolved. Notes: cancelFulfillment filter makes ensureCanCancelFulfillment unreachable (kept: harmless; rejected as a task); IT javadocs give wrong reason for fresh orderIds (it is the Kafka topic that outlives runs, not the DB) -> fix in T-17; GLOSSARY.md missing in all repos (for the person); suite 18 min with cold image pull.
+- 2026-11-30 person: commit zenwave 2.10.0-SNAPSHOT on afk branch (2bc4fbf).
+- 2026-11-30 T-21 merged (grok grok-4.7); full suite 40/40 rechecked on test ports 5832/9492/8481/2581, first try.
+- 2026-11-30 T-17 -> claude-sonnet (clone .zenwave/work/T-17, zenwave 2.10.0-SNAPSHOT).
+- 2026-11-30 T-17 merged (claude-sonnet); cancelled IT 2/2 rechecked. All tasks done.
+- 2026-11-30 S3+S4 review -> claude-opus, one run: range ae0d07c..63a4238 (T-16, T-17 = S3; T-18 = S4; also T-21 (S0, ADR 0004) and the zenwave 2.10.0-SNAPSHOT bump). Clone review-S3S4.
+- 2026-11-30 S3+S4 review (claude-opus): S3 FIX, S4 PASS, T-21 PASS; suite green after one Schema Registry cold-start rerun. Accepted all: FIX FIRST T-17 empty-list assertion; SHOULD FIX drop explicit producer headers (snapshot null-safe) + 223-col javadoc; notes taken: refusal test exact exception, schema-registry startup timeout 3 min. Rejected (notes only): FulfillmentDecision port widening (no real warehouse), exception package (no adapter), socat port log. -> T-22 (S3), grok. S3 review [ ] until fix round verified.
+- 2026-11-30 T-22 -> grok grok-4.7 (clone .zenwave/work/T-22).
+- 2026-12-01 T-22 merged (grok grok-4.7); full suite 41/41 rechecked first try. S3 fix-round review -> claude-opus (review-S3fix at ef25305). Exit check (tasks check mode) -> claude-opus in parallel (exit-check at ef25305).
+- 2026-12-01 exit check (claude-opus, tasks check mode) at ef25305: no gaps. Lint/staleness/compile OK, test data unchanged since baseline. Note: FulfillmentReadyToShip not asserted on Kafka (accepted: outside flow commands, no adapter, P-01).
+- 2026-12-01 S3 fix round PASS (claude-opus) 41/41. Exit conditions met. Board archived docs/tasks/place-order-flow-baseline-5.md (613d7f9). Ready for the person's signed merge.
+- 2026-12-01 ADR 0004 status -> implemented (T-21), committed on afk branch at the person's request.
