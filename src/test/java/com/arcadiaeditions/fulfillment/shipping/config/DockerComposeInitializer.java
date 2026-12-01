@@ -7,6 +7,7 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 import java.net.Socket;
+import java.time.Duration;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -65,9 +66,12 @@ public class DockerComposeInitializer implements ApplicationContextInitializer<C
                 container.withExposedService(
                         service.name,
                         service.containerPort,
-                        Wait.forHttp("/subjects").forStatusCode(200));
+                        Wait.forHttp("/subjects").forStatusCode(200).withStartupTimeout(Duration.ofMinutes(3)));
             } else {
-                container.withExposedService(service.name, service.containerPort, Wait.forListeningPort());
+                container.withExposedService(
+                        service.name,
+                        service.containerPort,
+                        Wait.forListeningPort().withStartupTimeout(Duration.ofMinutes(3)));
             }
         }
     }
