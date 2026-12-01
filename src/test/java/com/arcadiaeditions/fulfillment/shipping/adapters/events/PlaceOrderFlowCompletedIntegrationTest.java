@@ -70,7 +70,10 @@ class PlaceOrderFlowCompletedIntegrationTest {
         kafka.close();
     }
 
-    /** C-02 shape with a fresh orderId: data.sql has no ORD-002 row, and the Kafka topic outlives runs: a fresh consumer group reads it from earliest, so a fresh orderId keeps earlier runs' events out of the assertions. */
+    /**
+     * C-02 shape with a fresh orderId: data.sql has no ORD-002 row, and the Kafka topic outlives runs: a fresh
+     * consumer group reads it from earliest, so a fresh orderId keeps earlier runs' events out of the assertions.
+     */
     @Test
     void orderConfirmedSchedulesFulfillmentAndPublishesFulfillmentScheduledOnce() {
         String orderId = "ORD-IT-" + UUID.randomUUID();

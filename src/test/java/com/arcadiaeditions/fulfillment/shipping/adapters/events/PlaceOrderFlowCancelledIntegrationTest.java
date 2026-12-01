@@ -175,7 +175,9 @@ class PlaceOrderFlowCancelledIntegrationTest {
         awaitCancelled(markerOrderId);
         kafka.pollFor(Duration.ofSeconds(5));
         failedKafka.pollFor(Duration.ofSeconds(1));
-        scheduledKafka.poll();
+        // The marker publishes FulfillmentScheduled. Reading it shows this consumer joined and fetched;
+        // a single poll leaves the group unassigned and the list empty by construction.
+        scheduledKafka.awaitByOrderId(markerOrderId, FulfillmentScheduled::getOrderId);
 
         var after = fulfillmentRepository.findByOrderId(orderId).orElseThrow();
         assertEquals(FulfillmentStatus.FAILED, after.getStatus());

@@ -257,7 +257,8 @@ class FulfillmentShippingServiceTest {
     @Test
     void markReadyToShipWithoutCaptureIsRefusedTest() {
         // C-20: SCHEDULED, capture pending
-        var ex = assertThrows(RuntimeException.class, () -> fulfillmentShippingService.markReadyToShip(201L));
+        var ex =
+                assertThrows(PaymentNotCapturedException.class, () -> fulfillmentShippingService.markReadyToShip(201L));
 
         assertTrue(ex.getMessage().contains("FUL-020"));
         assertTrue(ex.getMessage().contains("payment not captured"));

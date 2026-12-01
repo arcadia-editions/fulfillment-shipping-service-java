@@ -74,9 +74,7 @@ public class FulfillmentShippingServiceImpl implements FulfillmentShippingServic
             fulfillment = fulfillmentRepository.save(fulfillment);
             // emit events
             var fulfillmentFailed = eventsMapper.asFulfillmentFailed(fulfillment);
-            // the generated default producer (outbox, ADR 0003) puts the binding into the headers: not null
-            eventsProducer.onFulfillmentFailed(
-                    fulfillmentFailed, new FulfillmentShippingEventsProducer.FulfillmentFailedHeaders());
+            eventsProducer.onFulfillmentFailed(fulfillmentFailed);
             return fulfillment;
         }
         fulfillment.setStatus(FulfillmentStatus.SCHEDULED);
@@ -84,9 +82,7 @@ public class FulfillmentShippingServiceImpl implements FulfillmentShippingServic
         fulfillment = fulfillmentRepository.save(fulfillment);
         // emit events
         var fulfillmentScheduled = eventsMapper.asFulfillmentScheduled(fulfillment);
-        // the generated default producer (outbox, ADR 0003) puts the binding into the headers: they must not be null
-        eventsProducer.onFulfillmentScheduled(
-                fulfillmentScheduled, new FulfillmentShippingEventsProducer.FulfillmentScheduledHeaders());
+        eventsProducer.onFulfillmentScheduled(fulfillmentScheduled);
         return fulfillment;
     }
 
@@ -128,9 +124,7 @@ public class FulfillmentShippingServiceImpl implements FulfillmentShippingServic
                 .orElseThrow();
         // emit events
         var fulfillmentReadyToShip = eventsMapper.asFulfillmentReadyToShip(fulfillment);
-        // the generated default producer (outbox, ADR 0003) puts the binding into the headers: not null
-        eventsProducer.onFulfillmentReadyToShip(
-                fulfillmentReadyToShip, new FulfillmentShippingEventsProducer.FulfillmentReadyToShipHeaders());
+        eventsProducer.onFulfillmentReadyToShip(fulfillmentReadyToShip);
         return fulfillment;
     }
 
@@ -153,9 +147,7 @@ public class FulfillmentShippingServiceImpl implements FulfillmentShippingServic
         if (fulfillment.isPresent()) {
             // emit events
             var fulfillmentCancelled = eventsMapper.asFulfillmentCancelled(fulfillment.get());
-            // the generated default producer (outbox, ADR 0003) puts the binding into the headers: not null
-            eventsProducer.onFulfillmentCancelled(
-                    fulfillmentCancelled, new FulfillmentShippingEventsProducer.FulfillmentCancelledHeaders());
+            eventsProducer.onFulfillmentCancelled(fulfillmentCancelled);
         }
         return fulfillment;
     }
