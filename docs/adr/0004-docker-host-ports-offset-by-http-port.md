@@ -1,7 +1,7 @@
 # 0004. Test Docker host ports are offset by 100 × the HTTP port's last digit
 
-Status: accepted, 2026-11-30 (decided by the person; same rule as catalog-inventory ADR 0005). Implementation pending:
-one board task in the AFK loop.
+Status: accepted, 2026-11-30 (decided by the person; same rule as catalog-inventory ADR 0005). Implemented:
+T-21 of place-order-flow (2026-11-30), verified by the S3/S4 review against this Decision and its grep check.
 
 ## Context
 
