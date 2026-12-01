@@ -5,6 +5,7 @@ import com.arcadiaeditions.fulfillment.shipping.core.application.mappers.*;
 import com.arcadiaeditions.fulfillment.shipping.core.domain.*;
 import com.arcadiaeditions.fulfillment.shipping.core.inbound.*;
 import com.arcadiaeditions.fulfillment.shipping.core.inbound.dtos.*;
+import com.arcadiaeditions.fulfillment.shipping.core.outbound.FulfillmentDecision;
 import com.arcadiaeditions.fulfillment.shipping.core.outbound.jpa.*;
 // import com.arcadiaeditions.fulfillment.shipping.events.avro.*;
 import java.math.*;
@@ -33,26 +34,55 @@ public class FulfillmentShippingServiceImpl implements FulfillmentShippingServic
     private final EventsMapper eventsMapper = EventsMapper.INSTANCE;
     private final FulfillmentShippingEventsProducer eventsProducer;
 
+    /** scheduledAt, failedAt, readyAt, cancelledAt. */
+    private final Clock clock;
+
+    /** SCHEDULED or FAILED (ADR 0002). */
+    private final FulfillmentDecision fulfillmentDecision;
+
     /**
      * Constructor.
      */
     public FulfillmentShippingServiceImpl(
-            FulfillmentRepository fulfillmentRepository, FulfillmentShippingEventsProducer eventsProducer) {
+            FulfillmentRepository fulfillmentRepository,
+            FulfillmentShippingEventsProducer eventsProducer,
+            Clock clock,
+            FulfillmentDecision fulfillmentDecision) {
         this.fulfillmentRepository = fulfillmentRepository;
         this.eventsProducer = eventsProducer;
+        this.clock = clock;
+        this.fulfillmentDecision = fulfillmentDecision;
     }
 
     public Fulfillment scheduleFulfillment(ScheduleFulfillmentInput input) {
 
         log.debug("Request scheduleFulfillment: {}", input);
 
-        var fulfillment = fulfillmentShippingServiceMapper.update(new Fulfillment(), input);
-        // TODO: implement this method
+        // redelivery: a Fulfillment exists for orderId, no change, no event
+        var existing = fulfillmentRepository.findByOrderId(input.getOrderId());
+        if (existing.isPresent()) {
+            return existing.get();
+        }
+        var now = clock.instant();
+        var decision = fulfillmentDecision.decide(input.getShippingAddress().getPostalCode());
+        var fulfillment = fulfillmentShippingServiceMapper.asFulfillment(input);
+        fulfillment.setFulfillmentId(UuidV7.generate(now).toString());
+        if (!decision.scheduled()) {
+            fulfillment.setStatus(FulfillmentStatus.FAILED);
+            fulfillment.setFailedAt(now);
+            fulfillment.setFailureReason(decision.failureReason());
+            fulfillment = fulfillmentRepository.save(fulfillment);
+            // emit events
+            var fulfillmentFailed = eventsMapper.asFulfillmentFailed(fulfillment);
+            eventsProducer.onFulfillmentFailed(fulfillmentFailed);
+            return fulfillment;
+        }
+        fulfillment.setStatus(FulfillmentStatus.SCHEDULED);
+        fulfillment.setScheduledAt(now);
+        fulfillment = fulfillmentRepository.save(fulfillment);
         // emit events
         var fulfillmentScheduled = eventsMapper.asFulfillmentScheduled(fulfillment);
         eventsProducer.onFulfillmentScheduled(fulfillmentScheduled);
-        var fulfillmentFailed = eventsMapper.asFulfillmentFailed(fulfillment);
-        eventsProducer.onFulfillmentFailed(fulfillmentFailed);
         return fulfillment;
     }
 
@@ -60,9 +90,15 @@ public class FulfillmentShippingServiceImpl implements FulfillmentShippingServic
 
         log.debug("Request recordPaymentCaptured: {}", input);
 
-        var fulfillment = fulfillmentShippingServiceMapper.update(new Fulfillment(), input);
-        // TODO: implement this method
-        return Optional.ofNullable(fulfillment);
+        // no Fulfillment, not SCHEDULED, or already recorded (redelivery): no-op, no event
+        return fulfillmentRepository
+                .findByOrderId(input.getOrderId())
+                .filter(existing ->
+                        existing.getStatus() == FulfillmentStatus.SCHEDULED && existing.getPaymentCapturedAt() == null)
+                .map(existing -> {
+                    existing.setPaymentCapturedAt(input.getCapturedAt());
+                    return fulfillmentRepository.save(existing);
+                });
     }
 
     public Fulfillment markReadyToShip(Long id) {
@@ -73,7 +109,15 @@ public class FulfillmentShippingServiceImpl implements FulfillmentShippingServic
                 .findById(id)
                 .map(existingFulfillment -> {
                     FulfillmentTransitions.ensureCanMarkReadyToShip(existingFulfillment);
+                    // the warehouse ships only after capture: refused, no transition, no event
+                    if (existingFulfillment.getPaymentCapturedAt() == null) {
+                        throw new PaymentNotCapturedException(existingFulfillment.getFulfillmentId());
+                    }
                     existingFulfillment.setStatus(FulfillmentStatus.READY_TO_SHIP);
+                    existingFulfillment.setReadyAt(clock.instant());
+                    // stand-in carrier values, no warehouse in the demo (ADR 0002)
+                    existingFulfillment.setCarrierCode("STAND-IN");
+                    existingFulfillment.setTrackingNumber("TRK-" + existingFulfillment.getFulfillmentId());
                     return existingFulfillment;
                 })
                 .map(fulfillmentRepository::save)
@@ -88,16 +132,18 @@ public class FulfillmentShippingServiceImpl implements FulfillmentShippingServic
 
         log.debug("Request cancelFulfillment: {}", input);
 
-        // TODO CUSTOM_REQUIRED: load the Fulfillment this transition applies to, e.g. by a correlation key in the input
-        Optional<Fulfillment> foundFulfillment = Optional.empty();
-        var fulfillment = foundFulfillment
-                .map(existingFulfillment -> {
-                    FulfillmentTransitions.ensureCanCancelFulfillment(existingFulfillment);
-                    fulfillmentShippingServiceMapper.update(existingFulfillment, input);
-                    existingFulfillment.setStatus(FulfillmentStatus.CANCELLED);
-                    return existingFulfillment;
-                })
-                .map(fulfillmentRepository::save);
+        // no Fulfillment, FAILED or CANCELLED: no-op, no event
+        var fulfillment = fulfillmentRepository
+                .findByOrderId(input.getOrderId())
+                .filter(existing -> existing.getStatus() == FulfillmentStatus.SCHEDULED
+                        || existing.getStatus() == FulfillmentStatus.READY_TO_SHIP)
+                .map(existing -> {
+                    FulfillmentTransitions.ensureCanCancelFulfillment(existing);
+                    existing.setStatus(FulfillmentStatus.CANCELLED);
+                    existing.setCancelledAt(clock.instant());
+                    existing.setCancellationReason(input.getReason());
+                    return fulfillmentRepository.save(existing);
+                });
         if (fulfillment.isPresent()) {
             // emit events
             var fulfillmentCancelled = eventsMapper.asFulfillmentCancelled(fulfillment.get());

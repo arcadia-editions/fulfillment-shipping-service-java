@@ -19,7 +19,10 @@ public class ServicesInMemoryConfig extends RepositoriesInMemoryConfig {
     protected final EventsProducerInMemoryContext eventsProducerInMemoryContext = new EventsProducerInMemoryContext();
 
     protected final FulfillmentShippingServiceImpl fulfillmentShippingService = new FulfillmentShippingServiceImpl(
-            fulfillmentRepository(), eventsProducerInMemoryContext.fulfillmentShippingEventsProducer());
+            fulfillmentRepository(),
+            eventsProducerInMemoryContext.fulfillmentShippingEventsProducer(),
+            TestClock.FIXED,
+            new com.arcadiaeditions.fulfillment.shipping.infrastructure.decision.StandInFulfillmentDecision());
 
     @Bean
     public <T extends FulfillmentShippingService> T fulfillmentShippingService() {

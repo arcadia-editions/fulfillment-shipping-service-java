@@ -41,15 +41,47 @@ spring:
         useServerPrepStmts: true
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
+    # Confluent wire format. TopicNameStrategy (<topic>-value). Schemas in the Schema Registry.
+    properties:
+      schema.registry.url: ${SCHEMA_REGISTRY_URL}
+      specific.avro.reader: true
     producer:
       key-serializer: org.apache.kafka.common.serialization.LongSerializer
+      value-serializer: io.confluent.kafka.serializers.KafkaAvroSerializer
     consumer:
       key-deserializer: org.apache.kafka.common.serialization.LongDeserializer
+      value-deserializer: io.confluent.kafka.serializers.KafkaAvroDeserializer
   cloud:
+    function:
+      # Generated consumer beans in asyncapi.client. SCS 5 reads this property;
+      # spring.cloud.stream.function.definition is ignored.
+      definition: order-confirmed-event-v1;order-cancelled-event-v1;payment-captured-event-v1
     stream:
       kafka.binder.enable-observation: true
-      function:
-        definition: on-customer-event;
       bindings:
-        on-customer-event-out:
-          destination: customer.events
+        # consumed (asyncapi-client.yml). group is x-groupId.
+        order-confirmed-event-v1-in-0:
+          destination: orders-checkout.order-confirmed.event.avro.v1
+          group: fulfillment_shipping
+          consumer.use-native-decoding: true
+        order-cancelled-event-v1-in-0:
+          destination: orders-checkout.order-cancelled.event.avro.v1
+          group: fulfillment_shipping
+          consumer.use-native-decoding: true
+        payment-captured-event-v1-in-0:
+          destination: payments-processing.payment-captured.event.avro.v1
+          group: fulfillment_shipping
+          consumer.use-native-decoding: true
+        # published. ADR 0003 outbox sends to the binding name, not the topic.
+        on-fulfillment-scheduled-out:
+          destination: fulfillment-shipping.fulfillment-scheduled.event.avro.v1
+          producer.use-native-encoding: true
+        on-fulfillment-failed-out:
+          destination: fulfillment-shipping.fulfillment-failed.event.avro.v1
+          producer.use-native-encoding: true
+        on-fulfillment-ready-to-ship-out:
+          destination: fulfillment-shipping.fulfillment-ready-to-ship.event.avro.v1
+          producer.use-native-encoding: true
+        on-fulfillment-cancelled-out:
+          destination: fulfillment-shipping.fulfillment-cancelled.event.avro.v1
+          producer.use-native-encoding: true

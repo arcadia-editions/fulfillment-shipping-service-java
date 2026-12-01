@@ -90,7 +90,7 @@ mkdir -p target && mvn -q -DskipTests clean compile 2>&1 | tee target/compile.lo
 mvn -q test -Dtest='<TestClass>'
 # full suite with integration tests and containers (once per slice review)
 # about 5 minutes (282 s, 2026-11-26, with the outbox; mvn -q verify -Dmaven.test.failure.ignore=true); needs Docker (Testcontainers starts the
-# docker-compose PostgreSQL / Kafka / Schema Registry on fixed ports 5432/9092/8081/2181: one stack at a time).
+# docker-compose PostgreSQL / Kafka / Schema Registry: test stack on 5832/9492/8481/2581 per ADR 0004; local dev on the defaults 5432/9092/8081/2181).
 # Surefire failures stop the build before the integration tests: add -Dmaven.test.failure.ignore=true to see both.
 # known failing at the baseline (2026-11-26, unchanged by the outbox), each fixed by a board task (docs/tasks.md tests:):
 #   FulfillmentRepositoryIntegrationTest.updateTest: generated test asserts Instant.now() and embedded objects without equals -> T-01

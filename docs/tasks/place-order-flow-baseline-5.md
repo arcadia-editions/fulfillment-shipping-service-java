@@ -5,6 +5,7 @@ baseline: baseline/place-order-flow-5
 approved: 2026-11-25 by the person (tasks and slices reviewed)
 gate: 2026-11-26 items 4, 5, 13 reviewed by claude on behalf of the person (docs/gate/)
 branch: afk/place-order-flow
+finished: 2026-12-01, all tasks [x], all slice reviews PASS, full suite 41/41, exit check: no gaps (.zenwave/handoff/place-order-flow/reports/exit-check.md)
 
 <!--
 Scope: the FulfillmentShipping bounded context (this repository) only. The steps of the other contexts (orders,
@@ -24,18 +25,21 @@ Baseline failures (mvn verify, 2026-11-26, outbox on): FulfillmentRepositoryInte
 -->
 
 ## S0 Baseline
-review: [ ]
+review: [x] claude-opus PASS (.zenwave/handoff/place-order-flow/reports/review-S0.md)
 
-- [ ] T-01 mechanical AFK Generated tests that should pass do: FulfillmentRepositoryIntegrationTest#updateTest without Instant.now() and without comparing embedded objects that have no equals
+- [x] T-01 mechanical AFK Generated tests that should pass do: FulfillmentRepositoryIntegrationTest#updateTest without Instant.now() and without comparing embedded objects that have no equals
+      done: grok grok-4.7
       test data: data.sql (C-01, id 1)
       tests: FulfillmentRepositoryIntegrationTest#updateTest
 - [x] T-02 bounded HITL ArchitectureTest fails: core.application (FulfillmentShippingServiceImpl.eventsProducer) uses the generated producer in asyncapi.provider (outside the hexagon, as zenwave-scripts.zw sets it). Decide: allow the dependency in the rule, or put an outbound port in core.outbound; record it as an ADR (same decision as orders and catalog). Decided 2026-11-25 by the person: allow it in the rule (EventProducerSDK layer), docs/adr/0001-core-application-uses-generated-event-producers.md
       tests: ArchitectureTest
-- [ ] T-03 mechanical AFK Inject a java.time.Clock (system clock in main, fixed 2026-10-14T10:00:00Z in tests) for scheduledAt, failedAt, readyAt and cancelledAt
+- [x] T-03 mechanical AFK Inject a java.time.Clock (system clock in main, fixed 2026-10-14T10:00:00Z in tests) for scheduledAt, failedAt, readyAt and cancelledAt
+      done: grok grok-4.7
       test data: data.sql header (fixed test "now" 2026-10-14T10:00:00Z)
       tests: FulfillmentShippingServiceTest
       blocked by: T-01
-- [ ] T-04 mechanical AFK FulfillmentRepository.findByOrderId (JPA and in-memory twin): every listener command correlates by orderId (unique)
+- [x] T-04 mechanical AFK FulfillmentRepository.findByOrderId (JPA and in-memory twin): every listener command correlates by orderId (unique)
+      done: grok grok-4.7
       model: ../fulfillment-shipping-api/domain-model.zdl:58, ../fulfillment-shipping-api/domain-model.zdl:130-149
       test data: data.sql (C-01, C-20)
       tests: FulfillmentRepositoryIntegrationTest
@@ -44,90 +48,119 @@ review: [ ]
 - [x] T-06 bounded HITL Decide what makes scheduleFulfillment answer FAILED instead of SCHEDULED (warehouse issue, carrier problem, item damage: which system or rule decides, from which input) and the failureReason values; record it as an ADR (fixtures assume CARRIER_UNAVAILABLE, A-02; the modulith uses a FulfillmentDecision port with a stand-in). Decided 2026-11-26 for the demo: FulfillmentDecision port with a stand-in as the modulith: postalCode 00000 answers FAILED CARRIER_UNAVAILABLE, anything else SCHEDULED; docs/adr/0002-stand-in-fulfillment-decision.md
       model: ../arcadia-editions-architecture/business-flows/place-order-flow.zfl:178-188, ../fulfillment-shipping-api/domain-model.zdl:130-133, ../fulfillment-shipping-api/domain-model.zdl:160-167
       test data: data.sql (C-04, C-10)
-- [ ] T-07 mechanical AFK Spring Cloud Stream bindings in application.yml for the produced channels (bindings on-fulfillment-scheduled-out, on-fulfillment-failed-out, on-fulfillment-ready-to-ship-out, on-fulfillment-cancelled-out: the outbox of ADR 0003 sends to the binding name, so each needs its destination topic) and the consumed order-confirmed-event-v1, order-cancelled-event-v1, payment-captured-event-v1, replacing the archetype's on-customer-event
+- [x] T-07 mechanical AFK Spring Cloud Stream bindings in application.yml for the produced channels (bindings on-fulfillment-scheduled-out, on-fulfillment-failed-out, on-fulfillment-ready-to-ship-out, on-fulfillment-cancelled-out: the outbox of ADR 0003 sends to the binding name, so each needs its destination topic) and the consumed order-confirmed-event-v1, order-cancelled-event-v1, payment-captured-event-v1, replacing the archetype's on-customer-event
+      done: grok grok-4.7
       model: ../fulfillment-shipping-api/domain-model.zdl:131, ../fulfillment-shipping-api/domain-model.zdl:139, ../fulfillment-shipping-api/domain-model.zdl:147, ../fulfillment-shipping-api/domain-model.zdl:152, ../fulfillment-shipping-api/domain-model.zdl:160, ../fulfillment-shipping-api/domain-model.zdl:169, ../fulfillment-shipping-api/domain-model.zdl:180
       test data: data.sql (C-02 for a consumed OrderConfirmed, C-21 for a produced FulfillmentCancelled)
       blocked by: T-01
 
+- [x] T-21 mechanical AFK Test Docker host ports per ADR 0004 (default + 100 x 4): docker-compose.yml publishes ${POSTGRES_PORT:-5432}, ${KAFKA_PORT:-9092} (also the advertised external listener), ${KAFKA_PORT_2:-19092}, ${SCHEMA_REGISTRY_PORT:-8081}, ${ZOOKEEPER_PORT:-2181}; DockerComposeInitializer sets 5832/9492/19492/8481/2581 with withEnv, probes them, exports DATASOURCE_URL, KAFKA_BOOTSTRAP_SERVERS, SCHEMA_REGISTRY_URL; application-test.yml and test fallbacks use the test ports; application-default.yml and local dev stay on the defaults; overlay Commands updated
+      done: grok grok-4.7
+      adr: docs/adr/0004-docker-host-ports-offset-by-http-port.md
+      tests: FulfillmentRepositoryIntegrationTest, StreamBindingsIntegrationTest, PlaceOrderFlowCompletedIntegrationTest
+
 ## S1 completed (tracer bullet)
 path: ... > OrderConfirmed > scheduleFulfillment[FulfillmentScheduled] > FulfillmentScheduled > capturePayment
       > PaymentCaptured > recordPaymentCaptured, sendOrderConfirmation > OrderConfirmationSent > end completed
-review: [ ]
+review: [x] claude-opus PASS (.zenwave/handoff/place-order-flow/reports/review-S1.md)
 
-- [ ] T-08 bounded AFK scheduleFulfillment scheduled: a Fulfillment exists for orderId: return it, no change, no event (redelivery); else create it SCHEDULED with fulfillmentId a UUIDv7 generated by the service (T-05; a small helper, no new dependency unless needed), scheduledAt from the Clock, persist, emit FulfillmentScheduled only (not both alternatives, as generated); the FAILED branch is T-16
+- [x] T-08 bounded AFK scheduleFulfillment scheduled: a Fulfillment exists for orderId: return it, no change, no event (redelivery); else create it SCHEDULED with fulfillmentId a UUIDv7 generated by the service (T-05; a small helper, no new dependency unless needed), scheduledAt from the Clock, persist, emit FulfillmentScheduled only (not both alternatives, as generated); the FAILED branch is T-16
+      done: claude-sonnet sonnet
       model: ../arcadia-editions-architecture/business-flows/place-order-flow.zfl:178-188, ../fulfillment-shipping-api/domain-model.zdl:130-133, ../fulfillment-shipping-api/domain-model.zdl:86-104, ../fulfillment-shipping-api/domain-model.zdl:152-158
       test data: data.sql (C-02 input from orders' ORD-002 with 2 lines, C-01 redelivery)
       tests: FulfillmentShippingServiceTest#scheduleFulfillmentTest
       blocked by: T-03, T-04, T-05
-- [ ] T-09 mechanical AFK OrderConfirmedConsumerService: map OrderConfirmed (orderId, customerId, items, shippingAddress) to ScheduleFulfillmentInput and call scheduleFulfillment (replace the UnsupportedOperationException stub)
+- [x] T-09 mechanical AFK OrderConfirmedConsumerService: map OrderConfirmed (orderId, customerId, items, shippingAddress) to ScheduleFulfillmentInput and call scheduleFulfillment (replace the UnsupportedOperationException stub)
+      done: grok grok-4.7
       model: ../fulfillment-shipping-api/domain-model.zdl:131, ../fulfillment-shipping-api/domain-model.zdl:93-98
       test data: data.sql (C-02)
       tests: OrderConfirmedConsumerServiceTest
       blocked by: T-07, T-08
-- [ ] T-10 bounded AFK recordPaymentCaptured: load by orderId; no Fulfillment, not SCHEDULED, or paymentCapturedAt already set: no-op; else paymentCapturedAt = input.capturedAt, persist; no state change, no event
+- [x] T-10 bounded AFK recordPaymentCaptured: load by orderId; no Fulfillment, not SCHEDULED, or paymentCapturedAt already set: no-op; else paymentCapturedAt = input.capturedAt, persist; no state change, no event
+      done: claude-sonnet sonnet
       model: ../arcadia-editions-architecture/business-flows/place-order-flow.zfl:215-221, ../fulfillment-shipping-api/domain-model.zdl:135-140, ../fulfillment-shipping-api/domain-model.zdl:80-81
       test data: data.sql (C-20 sets, C-07 none, C-04 / C-09 / C-22 not SCHEDULED, C-01 already set)
       tests: FulfillmentShippingServiceTest#recordPaymentCapturedTest
       blocked by: T-01, T-04
-- [ ] T-11 mechanical AFK PaymentCapturedConsumerService: map PaymentCaptured (orderId, capturedAt ISO string to Instant) to RecordPaymentCapturedInput and call recordPaymentCaptured (replace the stub)
+- [x] T-11 mechanical AFK PaymentCapturedConsumerService: map PaymentCaptured (orderId, capturedAt ISO string to Instant) to RecordPaymentCapturedInput and call recordPaymentCaptured (replace the stub)
+      done: grok grok-4.7
       model: ../fulfillment-shipping-api/domain-model.zdl:139, ../fulfillment-shipping-api/domain-model.zdl:100-104
       test data: data.sql (C-20)
       tests: PaymentCapturedConsumerServiceTest
       blocked by: T-07, T-10
-- [ ] T-12 bounded AFK Flow test completed (fulfillment side): an OrderConfirmed message (ORD-002 shape) creates a SCHEDULED Fulfillment and publishes FulfillmentScheduled on fulfillment-shipping.fulfillment-scheduled.event.avro.v1; redelivered, it publishes nothing; a PaymentCaptured message sets paymentCapturedAt
+- [x] T-12 bounded AFK Flow test completed (fulfillment side): an OrderConfirmed message (ORD-002 shape) creates a SCHEDULED Fulfillment and publishes FulfillmentScheduled on fulfillment-shipping.fulfillment-scheduled.event.avro.v1; redelivered, it publishes nothing; a PaymentCaptured message sets paymentCapturedAt
+      done: claude-sonnet sonnet (test is PlaceOrderFlowCompletedIntegrationTest)
       model: ../arcadia-editions-architecture/business-flows/place-order-flow.zfl:178-221, ../arcadia-editions-architecture/business-flows/place-order-flow.zfl:340-342
       test data: data.sql (C-01, C-02, C-20)
-      tests: PlaceOrderFlowCompletedTest
+      tests: PlaceOrderFlowCompletedIntegrationTest
       blocked by: T-09, T-11
-- [ ] T-19 bounded AFK Transactional outbox test (ADR 0003): scheduleFulfillment in a transaction that rolls back leaves no event_publication row and nothing on fulfillment-shipping.fulfillment-scheduled.event.avro.v1; after commit the FulfillmentScheduled arrives on Kafka and its publication is completed
+- [x] T-19 bounded AFK Transactional outbox test (ADR 0003): scheduleFulfillment in a transaction that rolls back leaves no event_publication row and nothing on fulfillment-shipping.fulfillment-scheduled.event.avro.v1; after commit the FulfillmentScheduled arrives on Kafka and its publication is completed
+      done: claude-sonnet sonnet
       model: ../arcadia-editions-architecture/business-flows/place-order-flow.zfl:184-200, ../fulfillment-shipping-api/domain-model.zdl:152-158
       test data: data.sql (C-02 input)
       adr: docs/adr/0003-transactional-outbox-with-spring-modulith.md
       tests: TransactionalOutboxIntegrationTest
       blocked by: T-12
 
+- [x] T-20 mechanical AFK Clock setup as orders-checkout (review S0 SHOULD FIX x3): ClockConfiguration with no profile; TestClockConfiguration (profile test) declares @Primary fixedClock() = TestClock.FIXED; remove the package-private clock() getter of FulfillmentShippingServiceImpl and the tests clockIsFixedAtTestNow / mainClockIsSystemUtc; add ClockConfigurationTest as orders-checkout (AnnotationConfigApplicationContext, profile test, getBean(Clock) is the fixed clock); FulfillmentRepositoryIntegrationTest uses TestClock.NOW
+      done: grok grok-4.7
+      fixes: .zenwave/handoff/place-order-flow/reports/review-S0.md
+      tests: ClockConfigurationTest, FulfillmentShippingServiceTest, ArchitectureTest
+      blocked by: T-03
+
 ## S2 orderCancelled (capture failed)
 path: FulfillmentScheduled > capturePayment[PaymentCaptureFailed] > voidPayment[voided] > PaymentVoided > releaseStock
       > StockReleased > cancelOrder > OrderCancelled > cancelFulfillment > FulfillmentCancelled
       > sendOrderCancelledNotification > end orderCancelled
-review: [ ]
+review: [x] claude-opus PASS (.zenwave/handoff/place-order-flow/reports/review-S2.md)
 
-- [ ] T-13 bounded AFK cancelFulfillment: load by orderId; no Fulfillment, FAILED or CANCELLED: no-op, no event (Optional.empty()); SCHEDULED or READY_TO_SHIP: CANCELLED, cancelledAt from the Clock, cancellationReason = input.reason, persist, emit FulfillmentCancelled (replace the TODO CUSTOM_REQUIRED lookup)
+- [x] T-13 bounded AFK cancelFulfillment: load by orderId; no Fulfillment, FAILED or CANCELLED: no-op, no event (Optional.empty()); SCHEDULED or READY_TO_SHIP: CANCELLED, cancelledAt from the Clock, cancellationReason = input.reason, persist, emit FulfillmentCancelled (replace the TODO CUSTOM_REQUIRED lookup)
+      done: claude-sonnet sonnet
       model: ../arcadia-editions-architecture/business-flows/place-order-flow.zfl:311-320, ../fulfillment-shipping-api/domain-model.zdl:146-149, ../fulfillment-shipping-api/domain-model.zdl:106-110, ../fulfillment-shipping-api/domain-model.zdl:179-187
       test data: data.sql (C-21 from SCHEDULED, C-22 from READY_TO_SHIP, C-07 none, C-04 / C-10 FAILED, C-09 CANCELLED)
       tests: FulfillmentShippingServiceTest#cancelFulfillmentTest
       blocked by: T-03, T-04
-- [ ] T-14 mechanical AFK OrderCancelledConsumerService: map OrderCancelled (orderId, reason) to CancelFulfillmentInput and call cancelFulfillment (replace the stub)
+- [x] T-14 mechanical AFK OrderCancelledConsumerService: map OrderCancelled (orderId, reason) to CancelFulfillmentInput and call cancelFulfillment (replace the stub)
+      done: grok grok-4.7
       model: ../fulfillment-shipping-api/domain-model.zdl:147, ../fulfillment-shipping-api/domain-model.zdl:106-110
       test data: data.sql (C-21)
       tests: OrderCancelledConsumerServiceTest
       blocked by: T-07, T-13
-- [ ] T-15 bounded AFK Flow test orderCancelled after capture failure (fulfillment side): an OrderCancelled PAYMENT_VOIDED message for C-21 makes it CANCELLED and publishes FulfillmentCancelled on fulfillment-shipping.fulfillment-cancelled.event.avro.v1; redelivered, nothing; for C-07 (no Fulfillment), nothing
+- [x] T-15 bounded AFK Flow test orderCancelled after capture failure (fulfillment side): an OrderCancelled PAYMENT_VOIDED message for C-21 makes it CANCELLED and publishes FulfillmentCancelled on fulfillment-shipping.fulfillment-cancelled.event.avro.v1; redelivered, nothing; for C-07 (no Fulfillment), nothing
+      done: claude-sonnet sonnet
       model: ../arcadia-editions-architecture/business-flows/place-order-flow.zfl:190-200, ../arcadia-editions-architecture/business-flows/place-order-flow.zfl:311-320, ../arcadia-editions-architecture/business-flows/place-order-flow.zfl:340-344
       test data: data.sql (C-07, C-09, C-21)
-      tests: PlaceOrderFlowCancelledTest#captureFailed
+      tests: PlaceOrderFlowCancelledIntegrationTest#captureFailed
       blocked by: T-12, T-14
 
 ## S3 orderCancelled (fulfillment failed)
 path: OrderConfirmed > scheduleFulfillment[FulfillmentFailed] > FulfillmentFailed > voidPayment > PaymentVoided | PaymentVoidFailed
       > releaseStock > StockReleased > cancelOrder > OrderCancelled > cancelFulfillment (no-op) > end orderCancelled
-review: [ ]
+review: [x] claude-opus FIX (.zenwave/handoff/place-order-flow/reports/review-S3S4.md), fix round T-22 PASS (.zenwave/handoff/place-order-flow/reports/review-S3fix.md)
 
-- [ ] T-16 bounded AFK scheduleFulfillment failed: when the T-06 rule says so, create the Fulfillment FAILED with fulfillmentId a UUIDv7 (T-05), failedAt from the Clock and failureReason per T-06, persist, emit FulfillmentFailed only; redelivery stays a no-op
+- [x] T-16 bounded AFK scheduleFulfillment failed: when the T-06 rule says so, create the Fulfillment FAILED with fulfillmentId a UUIDv7 (T-05), failedAt from the Clock and failureReason per T-06, persist, emit FulfillmentFailed only; redelivery stays a no-op
+      done: claude-sonnet sonnet
       model: ../arcadia-editions-architecture/business-flows/place-order-flow.zfl:178-188, ../fulfillment-shipping-api/domain-model.zdl:130-133, ../fulfillment-shipping-api/domain-model.zdl:160-167
       test data: data.sql (C-23 input, postalCode 00000; C-04, C-10 result shape)
       tests: FulfillmentShippingServiceTest#scheduleFulfillmentFailedTest
       blocked by: T-06, T-08
-- [ ] T-17 bounded AFK Flow test fulfillment failed (fulfillment side): an OrderConfirmed that fails per T-06 (C-23: a new orderId with postalCode 00000) publishes FulfillmentFailed on fulfillment-shipping.fulfillment-failed.event.avro.v1 and no FulfillmentScheduled; the OrderCancelled that follows (C-04, C-10 shape) publishes nothing
+- [x] T-17 bounded AFK Flow test fulfillment failed (fulfillment side): an OrderConfirmed that fails per T-06 (C-23: a new orderId with postalCode 00000) publishes FulfillmentFailed on fulfillment-shipping.fulfillment-failed.event.avro.v1 and no FulfillmentScheduled; the OrderCancelled that follows (C-04, C-10 shape) publishes nothing
+      done: claude-sonnet sonnet
       model: ../arcadia-editions-architecture/business-flows/place-order-flow.zfl:178-188, ../arcadia-editions-architecture/business-flows/place-order-flow.zfl:236-252, ../arcadia-editions-architecture/business-flows/place-order-flow.zfl:311-320
       test data: data.sql (C-23, C-04, C-10)
-      tests: PlaceOrderFlowCancelledTest#fulfillmentFailed
+      tests: PlaceOrderFlowCancelledIntegrationTest#fulfillmentFailed
       blocked by: T-15, T-16
 
-## S4 warehouse ready to ship (outside the flow's commands)
-review: [ ]
+- [x] T-22 mechanical AFK Fix round of the S3 review: T-17 fulfillmentFailed awaits the marker's FulfillmentScheduled on scheduledKafka before asserting none for the failed order (FIX FIRST); one-argument producer calls in FulfillmentShippingServiceImpl, explicit headers and their comments removed (zenwave 2.10.0-SNAPSHOT is null-safe); PlaceOrderFlowCompletedIntegrationTest:73 javadoc wrapped; markReadyToShip refusal test asserts PaymentNotCapturedException; DockerComposeInitializer schema-registry wait withStartupTimeout(3 min)
+      done: grok grok-4.7
+      fixes: .zenwave/handoff/place-order-flow/reports/review-S3S4.md
+      tests: PlaceOrderFlowCancelledIntegrationTest, PlaceOrderFlowCompletedIntegrationTest, TransactionalOutboxIntegrationTest, FulfillmentShippingServiceTest
 
-- [ ] T-18 bounded AFK markReadyToShip: refused (no transition, no event, a cause that names the missing capture) while paymentCapturedAt is null; SCHEDULED to READY_TO_SHIP with readyAt from the Clock, carrierCode STAND-IN and trackingNumber TRK-<fulfillmentId> (ADR 0002, P-01 rejected), persist, emit FulfillmentReadyToShip; no inbound adapter (service method only)
+## S4 warehouse ready to ship (outside the flow's commands)
+review: [x] claude-opus PASS (.zenwave/handoff/place-order-flow/reports/review-S3S4.md)
+
+- [x] T-18 bounded AFK markReadyToShip: refused (no transition, no event, a cause that names the missing capture) while paymentCapturedAt is null; SCHEDULED to READY_TO_SHIP with readyAt from the Clock, carrierCode STAND-IN and trackingNumber TRK-<fulfillmentId> (ADR 0002, P-01 rejected), persist, emit FulfillmentReadyToShip; no inbound adapter (service method only)
+      done: claude-sonnet sonnet
       model: ../arcadia-editions-architecture/business-flows/place-order-flow.zfl:54-56, ../arcadia-editions-architecture/business-flows/place-order-flow.zfl:215-221, ../fulfillment-shipping-api/domain-model.zdl:142-144, ../fulfillment-shipping-api/domain-model.zdl:169-177
       test data: data.sql (C-01 allowed, C-20 refused, C-22 not SCHEDULED)
       tests: FulfillmentShippingServiceTest#markReadyToShipTest

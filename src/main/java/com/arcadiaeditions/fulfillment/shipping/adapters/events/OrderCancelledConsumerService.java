@@ -7,12 +7,14 @@ import org.springframework.stereotype.Component;
 
 /**
  * Inbound adapter: order-cancelled-event-v1 -> FulfillmentShippingService.cancelFulfillment.
- * Stub so the Spring context boots; the generator does not emit adapters for AsyncAPIGenerator interfaces.
+ * The generator does not emit adapters for AsyncAPIGenerator interfaces.
  */
 @Component
 public class OrderCancelledConsumerService implements IOrderCancelledEventV1ConsumerService {
 
     private final FulfillmentShippingService fulfillmentShippingService;
+
+    private final OrderCancelledConsumerMapper mapper = OrderCancelledConsumerMapper.INSTANCE;
 
     public OrderCancelledConsumerService(FulfillmentShippingService fulfillmentShippingService) {
         this.fulfillmentShippingService = fulfillmentShippingService;
@@ -20,8 +22,6 @@ public class OrderCancelledConsumerService implements IOrderCancelledEventV1Cons
 
     @Override
     public void onOrderCancelledEventV1(OrderCancelled payload, OrderCancelledHeaders headers) {
-        // TODO CUSTOM_REQUIRED: map payload to CancelFulfillmentInput and call
-        // fulfillmentShippingService.cancelFulfillment
-        throw new UnsupportedOperationException("Not implemented");
+        fulfillmentShippingService.cancelFulfillment(mapper.asCancelFulfillmentInput(payload));
     }
 }
