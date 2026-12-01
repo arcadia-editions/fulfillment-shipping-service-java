@@ -5,6 +5,7 @@ baseline: baseline/place-order-flow-5
 approved: 2026-11-25 by the person (tasks and slices reviewed)
 gate: 2026-11-26 items 4, 5, 13 reviewed by claude on behalf of the person (docs/gate/)
 branch: afk/place-order-flow
+finished: 2026-12-01, all tasks [x], all slice reviews PASS, full suite 41/41, exit check: no gaps (.zenwave/handoff/place-order-flow/reports/exit-check.md)
 
 <!--
 Scope: the FulfillmentShipping bounded context (this repository) only. The steps of the other contexts (orders,
@@ -135,7 +136,7 @@ review: [x] claude-opus PASS (.zenwave/handoff/place-order-flow/reports/review-S
 ## S3 orderCancelled (fulfillment failed)
 path: OrderConfirmed > scheduleFulfillment[FulfillmentFailed] > FulfillmentFailed > voidPayment > PaymentVoided | PaymentVoidFailed
       > releaseStock > StockReleased > cancelOrder > OrderCancelled > cancelFulfillment (no-op) > end orderCancelled
-review: [ ]
+review: [x] claude-opus FIX (.zenwave/handoff/place-order-flow/reports/review-S3S4.md), fix round T-22 PASS (.zenwave/handoff/place-order-flow/reports/review-S3fix.md)
 
 - [x] T-16 bounded AFK scheduleFulfillment failed: when the T-06 rule says so, create the Fulfillment FAILED with fulfillmentId a UUIDv7 (T-05), failedAt from the Clock and failureReason per T-06, persist, emit FulfillmentFailed only; redelivery stays a no-op
       done: claude-sonnet sonnet
